@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),NONE='–',STEP=100,F=['l','f','g','s','r'
 const names=new Intl.DisplayNames(['en'],{type:'language'}),compare=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fold=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const lang=c=>c&&c!==NONE?names.of(c):'Unknown language';
-const val=(b,f)=>f==='r'?(b.r?'Articles':'Books'):b[f]||NONE;
+const val=(b,f)=>f==='r'?['Books','Articles','Text documents'][b.r]:b[f]||NONE;
 const label=(f,v)=>f==='l'?lang(v):v===NONE?{f:'Not sorted',g:'No genre yet',s:'No subgenre'}[f]??'None':f==='f'?(v==='fiction'?'Fiction':'Non-fiction'):f==='k'?v.toUpperCase():v;
 let books=[],view='all',limit=STEP,hits=[],db=null,ready=false,undoIds=null,undoOn=0,tm,key=null;
 // The page itself holds no books and no marks: both are in this private repository, and only the access key opens it.
@@ -26,7 +26,7 @@ function choices(w,pool){for(const f of F){const n=new Map();for(const b of pool
 // a few votes count for less: as if ten others had given 3.8, like in the library page
 const score=b=>b.rating?(b.rating*b.raters+38)/(b.raters+10):0;
 const SORT={t:(a,b)=>compare(a.t,b.t),a:(a,b)=>compare(a.a||'\uffff',b.a||'\uffff'),y:(a,b)=>b.y-a.y,p:(a,b)=>(a.p||1e9)-(b.p||1e9),b:(a,b)=>score(b)-score(a)||compare(a.t,b.t)};
-const row=b=>{const a=b.a.split(/; ?/).filter(Boolean),facts=[a.length>4?a.slice(0,3).join(', ')+' and others':a.join(', '),b.y,lang(b.l),[b.g,b.s].filter(Boolean).join(': '),b.r?'article':'',b.p?(b.k==='epub'?'about ':'')+b.p+' pages':'',b.k.toUpperCase(),b.rating?`★ ${b.rating.toFixed(1)} (${b.raters.toLocaleString('en')})`:'',b.m>=50?Math.round(b.m)+' MB':'',b.o?'scan without text yet':''];
+const row=b=>{const a=b.a.split(/; ?/).filter(Boolean),facts=[a.length>4?a.slice(0,3).join(', ')+' and others':a.join(', '),b.y,lang(b.l),[b.g,b.s].filter(Boolean).join(': '),['','article','text document'][b.r],b.p?(b.k==='epub'?'about ':'')+b.p+' pages':'',b.k.toUpperCase(),b.rating?`★ ${b.rating.toFixed(1)} (${b.raters.toLocaleString('en')})`:'',b.m>=50?Math.round(b.m)+' MB':'',b.o?'scan without text yet':''];
   return `<li><label><input type="checkbox" data-i="${esc(b.i)}"${marked(b.i)?' checked':''}${ready?'':' disabled'}>${pictured?`<span class="cover" data-c="${esc(b.i)}"></span>`:''}<span><span class="title" lang="${esc(b.l)}">${esc(b.t)}${sent(b.i)?'<span class="chip">On phone</span>':''}</span><span class="facts">${esc(facts.filter(Boolean).join(' · '))}</span></span></label></li>`};
 function total(){const m=books.filter(b=>marked(b.i)),mb=m.reduce((s,b)=>s+b.m,0);$('sum').textContent=ready?`${m.length.toLocaleString('en')} marked${m.length?', '+(mb>=1000?(mb/1000).toFixed(1)+' GB':Math.max(1,Math.round(mb))+' MB'):''}`:''}
 function draw(){const w=wanted();w.words=fold(w.q).split(/\s+/).filter(Boolean);const pool=books.filter(inView);choices(w,pool);
