@@ -37,13 +37,17 @@ function draw(){const w=wanted();w.words=fold(w.q).split(/\s+/).filter(Boolean);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   $('msg').hidden=!!hits.length;$('msg').textContent=pool.length?'Nothing found. Try fewer words or filters.':view==='on'?'No books are marked yet. Tick books under Unread.':'Nothing here yet. Books move here once they have been copied to your phone.';
   bulk();total()}
-function bulk(){const w=wanted(),on=hits.length&&hits.every(b=>marked(b.i));
-  $('all').hidden=!ready||!hits.length||view==='sent'||(view==='all'&&!w.q.trim()&&!F.some(f=>has(w,f)));$('all').textContent=(on?'Unmark all ':'Mark all ')+hits.length.toLocaleString('en');$('all').dataset.on=on?'':'1'}
+// A number takes the next ones that are not marked yet, in the order shown, so the same number again takes the ones after them
+const some=()=>{const n=Math.floor($('few').value);return view==='all'&&n>0?hits.filter(b=>!marked(b.i)&&!sent(b.i)).slice(0,n):[]};
+function bulk(){const w=wanted(),next=some(),on=!next.length&&hits.length&&hits.every(b=>marked(b.i));
+  $('howmany').hidden=!ready||!hits.length||view!=='all';
+  $('all').hidden=!ready||!hits.length||view==='sent'||(view==='all'&&!next.length&&!w.q.trim()&&!F.some(f=>has(w,f)));$('all').textContent=next.length&&next.length<hits.length?`Mark ${next.length.toLocaleString('en')}`:(on?'Unmark all ':'Mark all ')+hits.length.toLocaleString('en');$('all').dataset.on=on?'':'1'}
 function paint(){document.querySelectorAll('#list input').forEach(b=>{b.checked=marked(b.dataset.i);b.disabled=!ready});bulk();total()}
 function put(ids,on){store.set(ids,on);paint()}
 function say(t,ids,on){$('tt').textContent=t;undoIds=ids;undoOn=on;$('undo').hidden=!ids;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,8000)}
 $('list').onchange=e=>{if(e.target.dataset.i)put([e.target.dataset.i],e.target.checked)};
-$('all').onclick=()=>{const on=!!$('all').dataset.on,ids=hits.filter(b=>marked(b.i)!==on).map(b=>b.i);put(ids,on);say(`${ids.length.toLocaleString('en')} ${on?'marked':'unmarked'}`,ids,!on)};
+$('few').oninput=bulk;$('few').onkeydown=e=>{if(e.key==='Enter'&&!$('all').hidden)$('all').click()};
+$('all').onclick=()=>{const on=!!$('all').dataset.on,next=some(),ids=(next.length?next:hits.filter(b=>marked(b.i)!==on)).map(b=>b.i);put(ids,on);say(`${ids.length.toLocaleString('en')} ${on?'marked':'unmarked'}`,ids,!on)};
 $('undo').onclick=()=>{put(undoIds,undoOn);$('toast').hidden=true;if(view==='on')draw()};
 $('more').onclick=()=>{limit+=STEP;draw()};
 $('tog').onclick=()=>$('tog').setAttribute('aria-expanded',$('row').classList.toggle('open'));
