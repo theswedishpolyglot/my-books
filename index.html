@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><title>Books for my phone</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"></head><body><header><h1>Books for my phone</h1><nav id="nav" hidden aria-label="Show"><button data-v="all">Unread</button><button data-v="on">Marked</button><button data-v="sent">Sent to phone</button></nav></header>
+<link rel="stylesheet" href="style.css?v=6e281993"><link rel="stylesheet" href="phone.css?v=6e281993"></head><body><header><h1>Books for my phone</h1><nav id="nav" hidden aria-label="Show"><button data-v="all">Unread</button><button data-v="on">Marked</button><button data-v="sent">Sent to phone</button></nav></header>
 <main><form id="setup" hidden><p>Paste your GitHub access key once. It stays on this device.</p><label for="key">Access key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="bad" id="bad" role="alert"></p><button>Open my library</button></form><div id="lib" hidden><form id="filters">
 <input id="q" name="q" type="search" placeholder="Title, author or subject" aria-label="Search" autocomplete="off">
 <button type="button" id="tog" aria-expanded="false" aria-controls="row">Filters and sorting</button>
 <div class="row" id="row">
-<label>Language <select id="l" name="l"></select></label><label>Fiction <select id="f" name="f"></select></label><label>Genre <select id="g" name="g"></select></label><label>Subgenre <select id="s" name="s"></select></label><label>Type <select id="r" name="r"></select></label><label>Format <select id="k" name="k"></select></label>
+<div class="field"><span>Language</span><details class="many" id="l" data-name="l"><summary aria-label="Language"></summary><div></div></details></div><label>Fiction <select id="f" name="f"></select></label><div class="field"><span>Genre</span><details class="many" id="g" data-name="g"><summary aria-label="Genre"></summary><div></div></details></div><div class="field"><span>Subgenre</span><details class="many" id="s" data-name="s"><summary aria-label="Subgenre"></summary><div></div></details></div><label>Type <select id="r" name="r"></select></label><label>Format <select id="k" name="k"></select></label>
 <label>Sort by <select id="o" name="o"><option value="t">Title</option><option value="a">Author</option><option value="y">Newest</option><option value="p">Shortest</option></select></label>
 <button type="reset">Clear</button></div></form>
 <div class="found"><span id="n" role="status"></span><button id="all" hidden></button></div>
 <ol id="list"></ol><button id="more" hidden>Show more</button><p id="msg" role="status">Loading your books…</p></div><button type="button" id="forget" hidden>Remove the access key from this device</button></main>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
 <footer id="foot" hidden><div class="in"><span id="sum"></span><span id="save" role="status">Connecting…</span></div></footer>
-<script src="marks.js"></script><script src="app.js"></script></body></html>
+<script src="many.js?v=6e281993"></script><script src="marks.js?v=6e281993"></script><script src="app.js?v=6e281993"></script></body></html>

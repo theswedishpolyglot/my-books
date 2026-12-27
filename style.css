@@ -306,3 +306,14 @@ button:disabled { opacity: .45; cursor: default; }
 #pages.bare #pages-bottom { bottom: 0; }
 #pages.bare.peek .bar, #pages.bare .bar:focus-within { opacity: 1; pointer-events: auto; }
 @media (max-width: 760px) { #pages-top { flex-wrap: wrap; } #pages #pages-title { order: -1; flex-basis: 70%; } }
+
+/* filters where several values can be ticked: many.js */
+.field { display: grid; font-size: 13px; color: var(--soft); }
+.many { position: relative; }
+.many summary { list-style: none; cursor: pointer; font-size: 15px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 28px 6px 10px; width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.many summary::-webkit-details-marker { display: none; }
+.many summary::after { content: "▾"; position: absolute; right: 10px; color: var(--soft); }
+.many.on summary { border-color: var(--green); }
+.many > div { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: min(340px, 90vw); max-height: min(50vh, 420px); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 0; box-shadow: 0 6px 20px #0003; }
+.many > div label { display: flex; gap: 10px; align-items: center; padding: 6px 12px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.many > div input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
