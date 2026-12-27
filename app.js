@@ -22,8 +22,10 @@ function choices(w,pool){for(const f of F){const n=new Map();for(const b of pool
   const sorted=[...n].sort((a,b)=>(a[0]===NONE)-(b[0]===NONE)||b[1]-a[1]);
   if(MANY.includes(f)){fillMany($(f),sorted.map(([v,c])=>[v,`${label(f,v)} (${c})`]),w[f]);continue}
   $(f).innerHTML='<option value="">Any</option>'+sorted.map(([v,c])=>`<option value="${esc(v)}">${esc(label(f,v))} (${c})</option>`).join('');$(f).value=w[f]||''}}
-const SORT={t:(a,b)=>compare(a.t,b.t),a:(a,b)=>compare(a.a||'\uffff',b.a||'\uffff'),y:(a,b)=>b.y-a.y,p:(a,b)=>(a.p||1e9)-(b.p||1e9)};
-const row=b=>{const a=b.a.split(/; ?/).filter(Boolean),facts=[a.length>4?a.slice(0,3).join(', ')+' and others':a.join(', '),b.y,lang(b.l),[b.g,b.s].filter(Boolean).join(': '),b.r?'article':'',b.p?(b.k==='epub'?'about ':'')+b.p+' pages':'',b.k.toUpperCase(),b.m>=50?Math.round(b.m)+' MB':'',b.o?'scan without text yet':''];
+// a few votes count for less: as if ten others had given 3.8, like in the library page
+const score=b=>b.rating?(b.rating*b.raters+38)/(b.raters+10):0;
+const SORT={t:(a,b)=>compare(a.t,b.t),a:(a,b)=>compare(a.a||'\uffff',b.a||'\uffff'),y:(a,b)=>b.y-a.y,p:(a,b)=>(a.p||1e9)-(b.p||1e9),b:(a,b)=>score(b)-score(a)||compare(a.t,b.t)};
+const row=b=>{const a=b.a.split(/; ?/).filter(Boolean),facts=[a.length>4?a.slice(0,3).join(', ')+' and others':a.join(', '),b.y,lang(b.l),[b.g,b.s].filter(Boolean).join(': '),b.r?'article':'',b.p?(b.k==='epub'?'about ':'')+b.p+' pages':'',b.k.toUpperCase(),b.rating?`★ ${b.rating.toFixed(1)} (${b.raters.toLocaleString('en')})`:'',b.m>=50?Math.round(b.m)+' MB':'',b.o?'scan without text yet':''];
   return `<li><label><input type="checkbox" data-i="${esc(b.i)}"${marked(b.i)?' checked':''}${ready?'':' disabled'}><span><span class="title" lang="${esc(b.l)}">${esc(b.t)}${sent(b.i)?'<span class="chip">On phone</span>':''}</span><span class="facts">${esc(facts.filter(Boolean).join(' · '))}</span></span></label></li>`};
 function total(){const m=books.filter(b=>marked(b.i)),mb=m.reduce((s,b)=>s+b.m,0);$('sum').textContent=ready?`${m.length.toLocaleString('en')} marked${m.length?', '+(mb>=1000?(mb/1000).toFixed(1)+' GB':Math.max(1,Math.round(mb))+' MB'):''}`:''}
 function draw(){const w=wanted();w.words=fold(w.q).split(/\s+/).filter(Boolean);const pool=books.filter(inView);choices(w,pool);
