@@ -34,11 +34,11 @@ class Review {
     this.$(".review-show").onchange = (event) => { this.show = event.target.value; event.target.blur(); this.start(); };
     document.addEventListener("keydown", (event) => this.key(event));
   }
-  // Books of one series, by one author and in one language, become one item in the place of the first of them
+  // Books of one series in one language (book_series.py gives them the same name) become one item in the place of the first of them
   static group(items) {
     const series = new Map(), found = [];
     for (const item of items) {
-      const key = item.series && JSON.stringify([item.series, item.author, item.lang]), first = key && series.get(key);
+      const key = item.series && JSON.stringify([item.series, item.lang]), first = key && series.get(key);
       if (first) first.parts.push(item);
       else { const one = key ? { ...item, parts: [item] } : item; if (key) series.set(key, one); found.push(one); }
     }
