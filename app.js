@@ -25,8 +25,8 @@ function choices(w,pool){for(const f of F){const n=new Map();for(const b of pool
   const sorted=[...n].sort((a,b)=>(a[0]===NONE)-(b[0]===NONE)||b[1]-a[1]);
   if(MANY.includes(f)){fillMany($(f),sorted.map(([v,c])=>[v,`${label(f,v)} (${c})`]),w[f]);continue}
   $(f).innerHTML='<option value="">Any</option>'+sorted.map(([v,c])=>`<option value="${esc(v)}">${esc(label(f,v))} (${c})</option>`).join('');$(f).value=w[f]||''}}
-// a few votes count for less: as if ten others had given 3.8, like in the library page
-const score=b=>b.rating?(b.rating*b.raters+38)/(b.raters+10):0;
+// a few votes count for less: as if ten others had given 3.8, and fewer than five come last, like in the library page
+const score=b=>b.rating?(b.rating*b.raters+38)/(b.raters+10)/(b.raters<5?10:1):0;
 const SORT={t:(a,b)=>compare(a.t,b.t),a:(a,b)=>compare(a.a||'\uffff',b.a||'\uffff'),y:(a,b)=>b.y-a.y,d:(a,b)=>(a.y||9999)-(b.y||9999),c:(a,b)=>compare(a.g||'\uffff',b.g||'\uffff')||compare(a.s||'\uffff',b.s||'\uffff')||compare(a.t,b.t),p:(a,b)=>(a.p||1e9)-(b.p||1e9),b:(a,b)=>score(b)-score(a)||compare(a.t,b.t)};
 const factsOf=b=>{const a=b.a.split(/; ?/).filter(Boolean),facts=[a.length>4?a.slice(0,3).join(', ')+' and others':a.join(', '),b.y,lang(b.l),[b.g,b.s].filter(Boolean).join(': '),['','article','text document'][b.r],b.p?(b.k==='epub'?'about ':'')+b.p+' pages':'',b.k.toUpperCase(),b.rating?`★ ${b.rating.toFixed(1)} (${b.raters.toLocaleString('en')})`:'',b.m>=50?Math.round(b.m)+' MB':'',b.o?'scan without text yet':''];return facts.filter(Boolean)};
 const row=b=>{const facts=factsOf(b);
