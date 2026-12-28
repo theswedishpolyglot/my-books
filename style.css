@@ -67,6 +67,7 @@ label select { font-size: 15px; color: var(--ink); max-width: 210px; }
 #phone-problem { color: light-dark(#8a4b00, #e5b06a); }
 #phone-problem:empty { display: none; }
 
+.where { margin-bottom: 14px; }
 .ask { display: flex; gap: 10px; }
 .ask input { flex: 1; min-width: 0; }
 #ask .hint { font-size: 14px; max-width: 75ch; }
@@ -224,6 +225,7 @@ button:disabled { opacity: .45; cursor: default; }
 #listen-shelf .title { color: var(--ink); text-decoration: none; }
 #listen-shelf .title:hover { text-decoration: underline; }
 #listen-shelf .facts { grid-column: 1; }
+#listen-shelf li button { grid-column: 2; grid-row: 1; padding: 2px 10px; font-size: 14px; }
 #listen-chapters { margin: 0; padding: 0; list-style: none; font-size: 15px; }
 #listen-chapters a { display: flex; justify-content: space-between; gap: 12px; padding: 4px; color: var(--ink); text-decoration: none; border-radius: 4px; overflow-wrap: anywhere; }
 #listen-chapters a:hover, #listen-chapters a[aria-current] { background: var(--track); }
@@ -274,6 +276,7 @@ button:disabled { opacity: .45; cursor: default; }
 .numbers a.done { color: var(--green); }
 .numbers .empty { border-style: dashed; border-color: var(--soft); background: none; color: var(--soft); }
 
+#comics-begun li button { margin-top: 6px; padding: 2px 10px; font-size: 14px; }
 #comics-begun h3 { font: 600 18px/1.3 Georgia, serif; margin: 22px 0 10px; }
 .reading { overflow: hidden; }
 #pages { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; color-scheme: dark; background: #101210; color: #e7eae6; }
@@ -298,6 +301,9 @@ button:disabled { opacity: .45; cursor: default; }
 #pages-view.full { align-items: flex-start; }
 #pages-view.full img { width: 100%; }
 #pages-view.full img:not(:only-child) { width: 50%; }
+/* a little less than twice the window, so that the halves share a strip; only pages longer than usual take more steps */
+#pages-view.half { container-type: size; }
+#pages-view.half img { width: min(100%, calc(190cqh / min(var(--shape), 2))); flex: none; }
 #pages-view.strip { display: block; }
 #pages-view.strip div[data-page] { width: var(--wide); margin: 0 auto; aspect-ratio: var(--shape, 1 / 1.5); }
 #pages-view.strip div.here { aspect-ratio: auto; }
@@ -321,3 +327,49 @@ button:disabled { opacity: .45; cursor: default; }
 .many > div { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: min(340px, 90vw); max-height: min(50vh, 420px); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 0; box-shadow: 0 6px 20px #0003; }
 .many > div label { display: flex; gap: 10px; align-items: center; padding: 6px 12px; font-size: 15px; color: var(--ink); cursor: pointer; }
 .many > div input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+
+#comic-views, .where { margin-top: 0; }
+#comic-gaps summary { cursor: pointer; padding: 10px 4px; font: 600 18px/1.3 Georgia, serif; border-top: 1px solid var(--line); }
+#comic-gaps summary small { margin-left: 12px; color: var(--soft); font: 14px "Segoe UI", system-ui, sans-serif; }
+#comic-gaps .scroll { margin: 0 0 20px; }
+#comic-gaps th, #comic-gaps td { text-align: left; vertical-align: top; }
+#comic-gaps th small { display: block; color: var(--soft); }
+#comic-gaps td { white-space: normal; min-width: 130px; }
+#comic-gaps table { table-layout: fixed; width: 100%; min-width: 640px; }
+#comic-gaps th { white-space: normal; overflow-wrap: anywhere; }
+#comic-gaps td small { display: block; }
+#comic-gaps td small, #comic-gaps .none { color: var(--soft); }
+#comic-gaps tr.part > * { border-top: 0; padding-top: 0; }
+.made { position: relative; padding: 11px 76px 11px 4px; }
+.covers .made { padding-left: 10px; }
+.made .title { color: var(--ink); text-decoration: none; }
+.made .title:hover { text-decoration: underline; }
+.made .facts { display: block; }
+.made progress { width: 100%; max-width: 420px; }
+.made button { position: absolute; right: 4px; top: 10px; padding: 2px 10px; font-size: 14px; }
+.chip.wishlist { border-style: dashed; }
+.chip.made-here { color: light-dark(#6b3d8a, #cda5e8); border-color: currentColor; }
+
+/* one book at a time; also on the phone page */
+.review { max-width: 760px; margin-top: 18px; }
+.review-top { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 8px; }
+.review-top p, .review-said, .review-links { margin: 0; }
+.review-count, .review-facts, .review-more, .review-said, .review-none, .review-all { color: var(--soft); }
+.review-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; min-height: 270px; padding: 22px 0 10px; }
+.review-card h2 { font: 600 24px/1.3 Georgia, serif; margin: 0 0 8px; overflow-wrap: anywhere; }
+.review-card p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.review-more { font-size: 14px; }
+.review-cover .cover { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 2 / 3; object-fit: contain; object-position: top; border-radius: 4px; }
+.review-parts { list-style: none; margin: 0 0 12px; padding: 0; max-height: 190px; overflow: auto; font-size: 15px; }
+.review-parts:empty { display: none; }
+.review-links { display: flex; gap: 16px; align-items: center; }
+.review-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.review-keys button { min-height: 52px; padding: 6px 4px; }
+.review-keys button[aria-pressed=true] { background: var(--green); color: var(--paper); border-color: var(--green); }
+.review-keys kbd { font: inherit; font-size: 13px; opacity: .7; margin-right: 4px; }
+.review-steps { display: flex; justify-content: space-between; margin-top: 8px; }
+.review-said { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; min-height: 40px; margin-bottom: 6px; }
+.review-said span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-all { margin: 10px 0; font-size: 14px; }
+.review-all summary { cursor: pointer; padding: 6px 0; }
+.review-all div { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
