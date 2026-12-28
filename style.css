@@ -369,6 +369,7 @@ button:disabled { opacity: .45; cursor: default; }
 .review-keys kbd { font: inherit; font-size: 13px; opacity: .7; margin-right: 4px; }
 .review-steps { display: flex; justify-content: space-between; margin-top: 8px; }
 .review-said { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; min-height: 40px; margin-bottom: 6px; }
+.review-said button { flex: none; }
 .review-said span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review-all { margin: 10px 0; font-size: 14px; }
 .review-all summary { cursor: pointer; padding: 6px 0; }
