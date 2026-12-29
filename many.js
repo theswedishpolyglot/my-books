@@ -1,7 +1,5 @@
 "use strict";
-// A filter where several values can be ticked: <details class="many" data-name="l"><summary></summary><div></div></details>
-// The ticks are ordinary checkboxes of the form, so FormData.getAll(name) gives what is chosen.
-function fillMany(box, options, chosen, any = "Any") { // options: [[value, text], ...]
+function fillMany(box, options, chosen, any = "Any") {
   const name = box.dataset.name, list = box.lastElementChild, focused = list.contains(document.activeElement) ? document.activeElement.value : null;
   const place = list.scrollTop, texts = [];
   list.replaceChildren(...options.map(([value, text]) => {
@@ -17,7 +15,6 @@ function fillMany(box, options, chosen, any = "Any") { // options: [[value, text
   box.firstElementChild.title = texts.join(", ");
   box.classList.toggle("on", texts.length > 0);
 }
-// one list open at a time; a click elsewhere or Escape closes it
 document.addEventListener("click", (event) => {
   for (const box of document.querySelectorAll("details.many[open]")) if (!box.contains(event.target)) box.open = false;
 });

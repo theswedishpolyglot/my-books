@@ -1,11 +1,6 @@
 "use strict";
-// Going through what is not read yet, one at a time: 1 negative, 2 neutral, 3 positive, 0 not sure. Used by the library page
-// (reviewing.js) and the phone page (app.js), which say what there is, keep the answers and draw the covers.
-// An item: {ids, title, lang, facts, more, cover, link} and for a series parts: [{ids, title, number, ...}]. The answer of a
-// series is kept for each of its books, so that it stays right when a book turns out to belong elsewhere.
 const VERDICTS = [[1, "Negative"], [2, "Neutral"], [3, "Positive"], [0, "Not sure"]];
 class Review {
-  // answers: {get(id), set({id: verdict or null})}; cover(item): an element or null
   constructor(root, { answers, cover }) {
     Object.assign(this, { root, answers, cover, items: [], queue: [], at: 0, show: "new", last: null });
     root.classList.add("review");
@@ -34,7 +29,6 @@ class Review {
     this.$(".review-show").onchange = (event) => { this.show = event.target.value; event.target.blur(); this.start(); };
     document.addEventListener("keydown", (event) => this.key(event));
   }
-  // Books of one series in one language (book_series.py gives them the same name) become one item in the place of the first of them
   static group(items) {
     const series = new Map(), found = [];
     for (const item of items) {
@@ -51,12 +45,11 @@ class Review {
         facts: [`Series: ${parts.length} unread books`, one.author, one.language, one.subject].filter(Boolean) };
     });
   }
-  verdict(item) { // undefined when a book in it has no answer, "mixed" when they differ
+  verdict(item) {
     const all = new Set(item.ids.map((id) => this.answers.get(id) ?? undefined));
     return all.has(undefined) ? undefined : all.size > 1 ? "mixed" : [...all][0];
   }
   fits(item) { return this.show === "new" ? this.verdict(item) === undefined : item.ids.some((id) => String(this.answers.get(id) ?? "") === this.show); }
-  // Other filters, or a first look. What is on the screen stays there if it is still in the list.
   fill(items) {
     const now = this.queue[this.at]?.ids[0];
     this.items = items;
@@ -96,7 +89,7 @@ class Review {
     this.$(".review-links a").hidden = !item.link;
     if (item.link) this.$(".review-links a").href = item.link;
     this.$(".review-cover").replaceChildren(...[this.cover(item)].filter(Boolean));
-    for (const next of this.queue.slice(this.at + 1, this.at + 4)) this.cover(next, true); // in advance, so that you need not wait
+    for (const next of this.queue.slice(this.at + 1, this.at + 4)) this.cover(next, true);
   }
   put(items, verdict, text) {
     const before = {}, now = {};
@@ -141,6 +134,6 @@ class Review {
       z: () => this.undo(), backspace: () => this.undo(), s: () => this.split(), o: () => { if (this.open()?.link) this.$(".review-links a").click(); } }[key];
     if (!act) return;
     event.preventDefault();
-    if (!event.repeat) act(); // holding a key down must not run through the list
+    if (!event.repeat) act();
   }
 }

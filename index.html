@@ -1,19 +1,642 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>My books</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="style.css?v=4fa8a822"><link rel="stylesheet" href="phone.css?v=4fa8a822"></head><body><header><h1>My books</h1><nav id="nav" hidden aria-label="Show"><button data-v="all">Unread</button><button data-v="review">Review</button><button data-v="on">Marked</button><button data-v="sent">Sent to phone</button></nav></header>
-<main><form id="setup" hidden><p>Paste your GitHub access key once. It stays on this device.</p><label for="key">Access key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="bad" id="bad" role="alert"></p><button>Open my library</button></form><div id="lib" hidden><form id="filters">
-<input id="q" name="q" type="search" placeholder="Title, author or subject" aria-label="Search" autocomplete="off">
-<button type="button" id="tog" aria-expanded="false" aria-controls="row">Filters and sorting</button>
-<div class="row" id="row">
-<div class="field"><span>Language</span><details class="many" id="l" data-name="l"><summary aria-label="Language"></summary><div></div></details></div><label>Fiction <select id="f" name="f"></select></label><div class="field"><span>Genre</span><details class="many" id="g" data-name="g"><summary aria-label="Genre"></summary><div></div></details></div><div class="field"><span>Subgenre</span><details class="many" id="s" data-name="s"><summary aria-label="Subgenre"></summary><div></div></details></div><label>Type <select id="r" name="r"></select></label><label>Format <select id="k" name="k"></select></label>
-<label>Sort by <select id="o" name="o"><option value="t">Title</option><option value="a">Author</option><option value="y">Newest</option><option value="d">Oldest</option><option value="c">Subject</option><option value="p">Shortest</option><option value="b">Readers' rating</option></select></label>
-<label>Published until <input id="u" name="u" type="number" inputmode="numeric" placeholder="any year"></label>
-<button type="reset">Clear</button></div></form>
-<div id="review" hidden></div><div id="listed"><div class="found"><span id="n" role="status"></span><span class="some"><label id="howmany" hidden>How many <input id="few" type="number" inputmode="numeric" min="1" step="1" placeholder="all"></label><button id="all" hidden></button></span></div>
-<ol id="list"></ol><button id="more" hidden>Show more</button><p id="msg" role="status">Loading your books…</p></div></div><button type="button" id="forget" hidden>Remove the access key from this device</button></main>
-<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
-<p id="rsave" role="status"></p>
-<footer id="foot" hidden><div class="in"><span id="sum"></span><span id="save" role="status">Connecting…</span></div></footer>
-<script src="covers.js?v=4fa8a822"></script><script src="many.js?v=4fa8a822"></script><script src="marks.js?v=4fa8a822"></script><script src="review.js?v=4fa8a822"></script><script src="app.js?v=4fa8a822"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: https://cdn.mangabaka.org https://covers.openlibrary.org https://archive.org https://*.archive.org; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My library">
+<title>My library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23326b57' d='M2 2h3v12H2zM6 4h3v10H6zM10 3l3-1 3 11-3 1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=5019f962">
+<link rel="stylesheet" href="shell.css?v=5019f962">
+<script src="marks.js?v=5019f962"></script>
+<script src="shell.js?v=5019f962"></script>
+<script src="many.js?v=5019f962" defer></script>
+<script src="menu.js?v=5019f962" defer></script>
+<script src="app.js?v=5019f962" defer></script>
+<script src="log.js?v=5019f962" defer></script>
+<script src="comics.js?v=5019f962" defer></script>
+<script src="completion.js?v=5019f962" defer></script>
+<script src="comicviews.js?v=5019f962" defer></script>
+<script src="comictitles.js?v=5019f962" defer></script>
+<script src="comicseries.js?v=5019f962" defer></script>
+<script src="discover.js?v=5019f962" defer></script>
+<script src="myarticles.js?v=5019f962" defer></script>
+<script src="articles.js?v=5019f962" defer></script>
+<script src="bookdiscover.js?v=5019f962" defer></script>
+<script src="audiodiscover.js?v=5019f962" defer></script>
+<script src="pages.js?v=5019f962" defer></script>
+<script src="places.js?v=5019f962" defer></script>
+<script src="audiobooks.js?v=5019f962" defer></script>
+<script src="listen.js?v=5019f962" defer></script>
+<script src="voices.js?v=5019f962" defer></script>
+<script src="phone.js?v=5019f962" defer></script>
+<script src="review.js?v=5019f962" defer></script>
+<script src="reviewing.js?v=5019f962" defer></script>
+<script src="bookseries.js?v=5019f962" defer></script>
+<script src="authors.js?v=5019f962" defer></script>
+<script src="franchises.js?v=5019f962" defer></script>
+<script src="publishers.js?v=5019f962" defer></script>
+<script src="narrators.js?v=5019f962" defer></script>
+<script src="readnext.js?v=5019f962" defer></script>
+<script src="lists.js?v=5019f962" defer></script>
+<script src="reading.js?v=5019f962" defer></script>
+<script src="restart.js?v=5019f962" defer></script>
+</head>
+<body>
+<header>
+  <h1>My library</h1>
+  <button type="button" id="restart" title="Starts the library again, with the newest version">Restart</button>
+  <nav><a href="#search">Search</a><a href="#books" data-tab="books">Books</a><a href="#comics" data-tab="comics">Comics</a><a href="#listen" data-tab="audiobooks">Audiobooks</a><a href="#articles" data-tab="articles">Articles</a><a href="#franchises">Franchises</a><a href="#lists">Lists</a><a href="#wishes">Wishlist</a><a href="#log">History</a><a href="#review">Review</a><a href="#selection" id="nav-selection" hidden>Selection <span id="chosen"></span></a>
+    <details id="rest"><summary>More</summary><div><a href="#breakdown">Breakdown</a><a href="#selection" id="rest-selection">Selection</a><a href="marks/">Mark books quickly</a></div></details></nav>
+</header>
+<main>
+  <form id="phone-setup" hidden>
+    <p>Paste your GitHub access key once. It stays on this device.</p>
+    <label for="phone-key">Access key</label><input id="phone-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button>Open my library</button>
+    <p id="phone-bad" role="status"></p>
+    <p><a href="marks/">Mark books quickly</a></p>
+  </form>
+  <p id="phone-renewed" role="status" hidden></p>
+  <p id="renewed" role="status" hidden></p>
+  <p id="status" role="status">Fetching your library. The first time takes a little while.</p>
+
+  <div id="menu" hidden><div id="menu-sides"></div><div id="menu-views" class="views"></div></div>
+
+  <div id="covers" class="found" hidden><p id="cover-step" class="hint" role="status"></p>
+    <span><button type="button" id="cover-start" hidden>Make covers</button><button type="button" id="cover-stop" hidden>Stop</button></span></div>
+
+  <section id="search" hidden>
+    <form id="filters">
+      <input type="hidden" name="in">
+      <input type="search" name="q" placeholder="Title, author, subject or ISBN" aria-label="Search" autocomplete="off">
+      <div class="row">
+        <div class="field"><span>Language</span><details class="many" data-name="language"><summary aria-label="Language"></summary><div></div></details></div>
+        <label>Fiction <select name="fiction"></select></label>
+        <div class="field"><span>Genre</span><details class="many" data-name="genre"><summary aria-label="Genre"></summary><div></div></details></div>
+        <div class="field"><span>Subgenre</span><details class="many" data-name="subgenre"><summary aria-label="Subgenre"></summary><div></div></details></div>
+        <label>Read <select name="read">
+          <option value="">Any</option><option value="yes">Read</option><option value="no">Not read</option>
+        </select></label>
+        <label>Type <select name="type"></select></label>
+        <div class="field"><span>Sub-type</span><details class="many" data-name="subtype"><summary aria-label="Sub-type"></summary><div></div></details></div>
+        <label>Source <select name="source"></select></label>
+        <label>Format <select name="format"></select></label>
+        <label>Sort by <select name="sort">
+          <option value="title">Title</option><option value="author">Author</option><option value="year">Newest</option>
+          <option value="read_on">Last read</option><option value="readers">Readers' rating</option><option value="rating">My rating</option><option value="words">Shortest</option>
+        </select></label>
+        <label hidden>Show <select name="show"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div class="found"><p id="count" role="status"></p><span class="some"><label>How many <input id="few" type="number" min="1" step="1" placeholder="all"></label> <button type="button" id="select-all"></button></span></div>
+    <p id="go-on-reset" class="hint" role="status"></p>
+    <div id="go-on" hidden><h3>Go on reading or listening</h3><ul class="cards small"></ul><h3>All books</h3></div>
+    <ol id="results" class="books"></ol>
+    <p id="groups-hint" class="hint" hidden></p>
+    <ul id="groups" class="cards" hidden></ul>
+    <button id="more" hidden>Show more</button>
+  </section>
+
+  <section id="inside" hidden>
+    <form id="ask">
+      <div class="ask"><input type="search" name="text" placeholder="Words in the text of the books" aria-label="Words in the text of the books" autocomplete="off"> <button>Search</button></div>
+      <div class="row">
+        <div class="field"><span>Language</span><details class="many" data-name="language"><summary aria-label="Language"></summary><div></div></details></div>
+        <label>Fiction <select name="fiction"></select></label>
+        <div class="field"><span>Genre</span><details class="many" data-name="genre"><summary aria-label="Genre"></summary><div></div></details></div>
+        <div class="field"><span>Subgenre</span><details class="many" data-name="subgenre"><summary aria-label="Subgenre"></summary><div></div></details></div>
+        <label>Read <select name="read">
+          <option value="">Any</option><option value="yes">Read</option><option value="no">Not read</option>
+        </select></label>
+        <label>Type <select name="type"></select></label>
+        <div class="field"><span>Sub-type</span><details class="many" data-name="subtype"><summary aria-label="Sub-type"></summary><div></div></details></div>
+        <label>Source <select name="source"></select></label>
+        <label>Format <select name="format"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+      <p class="hint">Finds passages where all the words stand close together. Use "quotes" for an exact phrase, and a star for longer
+        forms: motiv* also finds motivation. Scans and comics have no text to search yet.</p>
+    </form>
+    <div class="found"><p id="inside-count" role="status"></p><button type="button" id="inside-more" hidden>Look in more books</button><button type="button" id="inside-all" hidden></button></div>
+    <ol id="inside-results" class="books"></ol>
+  </section>
+
+  <section id="group" hidden>
+    <p><a id="group-back">← Back</a></p>
+    <div id="group-one"></div>
+  </section>
+
+  <section id="reads" hidden><div id="reads-body"></div></section>
+
+  <section id="lists" hidden><div id="lists-body"></div></section>
+
+  <section id="review" hidden>
+    <form id="review-filters">
+      <input type="search" name="q" placeholder="Title, author or subject" aria-label="Choose what to review" autocomplete="off">
+      <div class="row">
+        <div class="field"><span>Language</span><details class="many" data-name="language"><summary aria-label="Language"></summary><div></div></details></div>
+        <label>Fiction <select name="fiction"></select></label>
+        <div class="field"><span>Genre</span><details class="many" data-name="genre"><summary aria-label="Genre"></summary><div></div></details></div>
+        <div class="field"><span>Subgenre</span><details class="many" data-name="subgenre"><summary aria-label="Subgenre"></summary><div></div></details></div>
+        <label>Type <select name="type"></select></label>
+        <div class="field"><span>Sub-type</span><details class="many" data-name="subtype"><summary aria-label="Sub-type"></summary><div></div></details></div>
+        <label>Source <select name="source"></select></label>
+        <label>Format <select name="format"></select></label>
+        <label>Published until <input name="until" type="number" class="year" placeholder="any year"></label>
+        <label>Order <select name="sort"><option value="subject">Subject</option><option value="old">Oldest</option><option value="year">Newest</option><option value="readers">Readers' rating</option><option value="title">Title</option></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div id="review-one"></div>
+    <p class="hint">Nothing is moved or deleted.
+      <span id="review-saved" role="status"></span></p>
+  </section>
+
+  <section id="comics" hidden>
+    <div id="comic-list">
+      <form id="comic-filters">
+        <input type="hidden" name="view">
+        <input type="search" name="q" placeholder="Series, author, publisher or title of a volume" aria-label="Find a comic" autocomplete="off">
+        <div class="row">
+          <label>Origin <select name="origin"></select></label>
+          <label>Language <select name="language"></select></label>
+          <label hidden>Role <select name="role"></select></label>
+          <label hidden>Kind <select name="kind"></select></label>
+          <label hidden>Read <select name="read"></select></label>
+          <label>Show <select name="show"></select></label>
+          <label>Sort by <select name="sort"><option value="title">Title</option><option value="most">Most volumes</option><option value="missing">Most missing</option></select></label>
+          <button type="reset">Clear</button>
+        </div>
+      </form>
+      <div class="found"><p id="comic-count" class="hint" role="status"></p><button type="button" id="comic-titles-select" hidden></button></div>
+      <p class="hint" id="comic-hint"></p>
+      <div id="comic-gaps"></div>
+      <p id="comics-reset" class="hint" role="status"></p>
+      <div id="comics-begun" hidden><h3>Go on reading</h3><ul class="cards small"></ul><h3>Your comics</h3></div>
+      <ul id="comic-cards" class="cards"></ul>
+      <ol id="comic-titles" class="books" hidden></ol>
+      <button type="button" id="comic-more" hidden>Show more</button>
+    </div>
+    <div id="comic-new" hidden>
+      <form id="new-filters" class="row"><label>Show <select name="whose"><option value="">Series I have read</option><option value="all">All series I have or have read</option></select></label></form>
+      <p class="hint" id="new-hint">Volumes after the last one you have read, first of the original edition. A volume can be listed a little before it is in the shops.
+        From <a href="https://mangabaka.org" target="_blank" rel="noopener noreferrer">MangaBaka</a>.</p>
+      <p class="hint"><span class="comics-step" role="status"></span> <button type="button" class="comics-update" hidden></button></p>
+      <p id="new-problem" role="status"></p>
+      <div id="new-lists"></div>
+      <details id="new-unsure" hidden><summary></summary><div></div></details>
+    </div>
+    <div id="comic-discover" hidden>
+      <div id="find-body">
+      <form id="find-filters">
+        <input type="hidden" name="franchise"><input type="hidden" name="creator">
+        <input type="search" name="q" placeholder="Title or author, in any language" aria-label="Find a comic you do not have" autocomplete="off">
+        <div class="row">
+          <div class="field"><span>Genre (all of them)</span><details class="many" data-name="genre"><summary aria-label="Genre"></summary><div></div></details></div>
+          <div class="field"><span>Theme (all of them)</span><details class="many" data-name="tag"><summary aria-label="Theme"></summary><div></div></details></div>
+          <div class="field"><span>Without</span><details class="many" data-name="without"><summary aria-label="Without"></summary><div></div></details></div>
+          <label>Origin <select name="language"><option value="">Any</option><option value="ja">Manga, Japan</option><option value="ko">Manhwa, Korea</option><option value="zh">Manhua, China and Taiwan</option></select></label>
+          <label id="find-role" hidden>Role <select name="role"><option value="">Everybody</option><option value="both">Writes and draws</option><option value="writes">Only writes</option><option value="draws">Only draws</option></select></label>
+          <label>Finished <select name="status"><option value="">Either</option><option value="completed">Complete</option><option value="releasing">Still coming out</option></select></label>
+          <label>Rating <select name="rating"><option value="">Any</option><option value="4.25">4.25 or more</option><option value="4">4 or more</option><option value="3.75">3.75 or more</option><option value="3.5">3.5 or more</option></select></label>
+          <label>Rated by <select name="raters"><option value="">Any number</option><option value="100">100 readers or more</option><option value="1000">1,000 or more</option><option value="3000">3,000 or more</option><option value="10000">10,000 or more</option><option value="30000">30,000 or more</option><option value="100000">100,000 or more</option></select></label>
+          <label id="find-top">Only the most rated <select name="top"><option value="">All</option><option value="100">Top 100</option><option value="250">Top 250</option><option value="500">Top 500</option><option value="1000">Top 1,000</option></select></label>
+          <label>Began in or after <input name="from" type="number" class="year" placeholder="any year"></label>
+          <label>Show <select name="show"></select></label>
+          <label>Explicit sex <select name="explicit"><option value="">Left out</option><option value="yes">Included</option></select></label>
+          <label>Sort by <select name="sort"><option value="">Suggested for you</option><option value="rating">Best rated</option><option value="levels">Readers, then rating</option><option value="gems">Hidden gems</option><option value="popular">Best known</option><option value="new">Newest</option></select></label>
+          <button type="reset">Clear</button>
+        </div>
+      </form>
+      <div class="found"><p id="find-count" role="status"></p></div>
+      <p id="find-of" hidden></p>
+      <p class="hint" id="find-hint"></p>
+      <p id="find-problem" role="status"></p>
+      <ul id="find-list" class="finds"></ul>
+      <button type="button" id="find-more" hidden>Show more</button>
+      <p class="hint">On the phone the filters look among the first 300 of each order. All of them are on the laptop.</p>
+      </div>
+      <p class="hint"><span class="comics-step" role="status"></span> <button type="button" class="comics-update" hidden></button>
+        Ratings, descriptions and covers come from <a href="https://mangabaka.org" target="_blank" rel="noopener noreferrer">MangaBaka</a>, which collects them from AniList, MyAnimeList, MangaUpdates, Kitsu, Anime-Planet and Shikimori.</p>
+    </div>
+    <div id="comic-group" hidden>
+      <p><a id="comic-group-back" href="#comics">← All</a></p>
+      <h2 id="comic-group-title"></h2>
+      <p id="comic-group-facts" class="facts"></p>
+      <p id="comic-group-lines" class="hint"></p>
+      <div id="comic-group-series"></div>
+    </div>
+    <div id="comic-one" hidden>
+      <p><a id="comics-back" href="#comics">← All comics</a></p>
+      <div class="found"><h2 id="comic-title"></h2><button type="button" id="comic-select"></button></div>
+      <dl id="comic-made"></dl>
+      <p class="facts"><label for="comic-origin">Origin</label> <select id="comic-origin"></select> <span id="comic-origin-said" role="status"></span></p>
+      <p id="comic-list-choice"></p>
+      <div id="comic-volumes"></div>
+    </div>
+  </section>
+
+  <section id="discover" hidden>
+    <form id="books-filters">
+      <input type="hidden" name="view"><input type="hidden" name="in">
+      <input type="search" name="q" aria-label="Find a book you do not have" autocomplete="off">
+      <div class="row">
+        <label>Fiction <select name="fiction"><option value="">Either</option><option value="fiction">Fiction</option><option value="non-fiction">Non-fiction</option></select></label>
+        <div class="field"><span>Subject (all of them)</span><details class="many" data-name="subject"><summary aria-label="Subject"></summary><div></div></details></div>
+        <label hidden>Rating <select name="rating"><option value="">Any</option><option value="4.8">4.8 or more</option><option value="4.7">4.7 or more</option><option value="4.6">4.6 or more</option><option value="4.5">4.5 or more</option><option value="4.3">4.3 or more</option><option value="4">4.0 or more</option></select></label>
+        <label hidden>Rated by <select name="raters"><option value="">Any number</option><option value="100">100 people or more</option><option value="300">300 or more</option><option value="1000">1,000 or more</option><option value="3000">3,000 or more</option><option value="10000">10,000 or more</option><option value="30000">30,000 or more</option></select></label>
+        <label>For children <select name="children"><option value="">Left out</option><option value="yes">Included</option></select></label>
+        <label id="books-audio" hidden>Audiobook <select name="audio"><option value="">Either</option><option value="yes">Also as an audiobook</option></select></label>
+        <label id="books-top">Only the most rated <select name="top"><option value="">All</option><option value="100">Top 100</option><option value="250">Top 250</option><option value="500">Top 500</option><option value="1000">Top 1,000</option></select></label>
+        <label>Published in or after <input name="from" type="number" class="year" placeholder="any year"></label>
+        <label>Language <select name="language"><option value="">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="ja">Japanese</option><option value="any">Any</option></select></label>
+        <label>Show <select name="show"></select></label>
+        <label>Sort by <select name="sort"><option value="">Suggested for you</option><option value="new">Newest</option></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div class="found"><p id="books-count" role="status"></p></div>
+    <p class="hint" id="books-hint"></p>
+    <p id="books-problem" role="status"></p>
+    <ul id="books-list" class="finds"></ul>
+    <button type="button" id="books-more" hidden>Show more</button>
+    <p class="hint">On the phone the filters look among the first 300 of each order. All of them are on the laptop.</p>
+    <p class="hint">Descriptions and what the same readers liked are from Amazon until 2023 (<a href="https://amazon-reviews-2023.github.io" target="_blank" rel="noopener noreferrer">Amazon Reviews 2023</a>, for your own use only).
+      Many first years are from <a href="https://github.com/zygmuntz/goodbooks-10k" target="_blank" rel="noopener noreferrer">goodbooks-10k</a> (CC BY-SA 4.0), covers from <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a>.
+      Audiobooks are from <a href="https://hardcover.app" target="_blank" rel="noopener noreferrer">Hardcover</a>, whose list has gaps, so a book without this note can still be an audiobook.
+      The comparison is made on the laptop; what you have read is not sent anywhere. "Search at Audible" tells Audible the title and author when you press it.</p>
+  </section>
+
+  <section id="audio-discover" hidden>
+    <div class="found"><p id="heard-from" class="hint" role="status"></p><button type="button" id="heard-update">Load a newer wishlist…</button></div>
+    <form id="heard-new" hidden>
+      <p class="hint">Open your wishlist at Audible and save it with the browser extension "Audible Library Extractor" as CSV, format "Default", as before. Then pick
+        that file here. New titles also appear in "Wishlist"; what you removed there stays away. The list you had is kept as a copy.</p>
+      <input type="file" id="heard-file" accept=".csv" aria-label="The CSV of your Audible wishlist">
+    </form>
+    <form id="heard-filters">
+      <input type="hidden" name="view">
+      <input type="search" name="q" aria-label="Find on your Audible wishlist" autocomplete="off">
+      <div class="row">
+        <div class="field"><span>Language</span><details class="many" data-name="l"><summary aria-label="Language"></summary><div></div></details></div>
+        <label>Fiction <select name="fiction"><option value="">Either</option><option value="fiction">Fiction</option><option value="non-fiction">Non-fiction</option></select></label>
+        <label>Subject <select name="category"></select></label>
+        <label>Length <select name="length"><option value="">Any</option><option value="0-5">Up to 5 hours</option><option value="5-10">5 to 10 hours</option><option value="10-20">10 to 20 hours</option><option value="20-">20 hours or more</option></select></label>
+        <label>Rating <select name="rating"><option value="">Any</option><option value="4.8">4.8 or more</option><option value="4.5">4.5 or more</option><option value="4">4.0 or more</option></select></label>
+        <label>Show <select name="show"></select></label>
+        <label>Sort by <select name="sort"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div class="found"><p id="heard-count" role="status"></p></div>
+    <p class="hint" id="heard-hint"></p>
+    <p id="heard-problem" role="status"></p>
+    <ul id="heard-list" class="finds"></ul>
+    <button type="button" id="heard-more" hidden>Show more</button>
+    <p class="hint">Everything here is from your own wishlist at Audible, so it grows with it: add what looks interesting there, then load the list again.
+      Ratings are those of Audible's listeners. The comparison with what you have read is made on the laptop. "Search at Audible" tells Audible the name when you press it.</p>
+  </section>
+
+  <section id="articles" hidden>
+    <form id="my-article-filters">
+      <input type="hidden" name="view"><input type="hidden" name="author"><input type="hidden" name="journal"><input type="hidden" name="read">
+      <div class="ask"><input type="search" name="q" autocomplete="off" aria-label="Find an article" placeholder="Title, author, journal or subject"> <button>Search</button></div>
+      <div class="row">
+        <label>Show <select name="show"><option value="">Everything</option><option value="read">Read</option><option value="unread">Not read yet</option><option value="here">In your library</option><option value="away">Read, not in your library</option></select></label>
+        <label>Language <select name="language"></select></label>
+        <label>Subject <select name="subject"></select></label>
+        <label>Sort by <select name="sort"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div id="my-article-journals"></div>
+    <div id="my-article-one"></div>
+    <div class="found"><p id="my-article-count" role="status"></p></div>
+    <p id="my-article-problem" role="status"></p>
+    <ul id="my-article-list"></ul>
+    <button type="button" id="my-article-more" hidden>Show more</button>
+  </section>
+
+  <section id="article-discover" hidden>
+    <form id="article-filters">
+      <input type="hidden" name="view"><input type="hidden" name="id">
+      <div class="ask" id="article-ask"><input type="search" name="q" autocomplete="off"> <button>Search</button></div>
+      <p class="tags" id="article-subjects"></p>
+      <div class="row">
+        <label id="article-mode">Suggest articles <select><option value="">From your articles</option><option value="follow">By authors you follow</option><option value="subject">About a subject</option><option value="like">Like another article</option></select></label>
+        <label id="article-author">Author <select name="author"></select></label>
+        <label id="article-subject" hidden>Because of <select name="subject"></select></label>
+        <label class="of-articles">Language <select name="language"><option value="">Any</option></select></label>
+        <label class="of-articles">Published in or after <input name="from" type="number" class="year" placeholder="any year"></label>
+        <label class="of-articles">Kind <select name="kind"><option value="">All articles</option><option value="review">Reviews only</option><option value="article">Without reviews</option><option value="book-chapter">Chapters of books</option><option value="preprint">Preprints</option></select></label>
+        <label id="article-free">Free to read <select name="free"><option value="">Either</option><option value="yes">Only free ones</option></select></label>
+        <label>Show <select name="show"><option value="">New to me</option><option value="all">Everything</option></select></label>
+        <label id="article-sort">Sort by <select name="sort"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <div id="article-people"></div>
+    <div id="article-start"></div>
+    <div class="found"><p id="article-count" role="status"></p></div>
+    <p id="article-problem" role="status"></p>
+    <ul id="article-list" class="finds"></ul>
+    <button type="button" id="article-more" hidden>Show more</button>
+    <p class="hint">From <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>, an open database of research. It has few essays and hardly any newspaper columns.
+      It is sent the names of the authors you follow, the words you search for, or the title and summary of the article you start from. For suggestions it is asked what your looked-up articles are about and who wrote them, but not told which journals you know. <span id="article-left"></span></p>
+    <details id="article-key"><summary></summary>
+      <form><p class="hint">Without a key you can make about 100 searches a day; with a free key about 1,000, and longer lists. Make an account at
+        <a href="https://openalex.org/settings/api" target="_blank" rel="noopener noreferrer">openalex.org</a>, copy the key and paste it here. It stays on this computer.</p>
+        <div class="ask"><input type="password" name="key" autocomplete="off" aria-label="Key for OpenAlex"> <button>Keep the key</button></div></form>
+      <p id="article-key-problem" role="status"></p>
+    </details>
+  </section>
+
+  <section id="listen" hidden>
+    <p id="listen-problem" role="status"></p>
+    <div id="listen-shelf">
+      <p class="hint">To hear a book at once, open it under "Search" or "Books" and choose "Read aloud". The text is shown and marked while it is read.</p>
+      <p id="listen-reset" class="hint" role="status"></p>
+      <div id="direct" hidden><h2>Books you are listening to</h2><ul id="direct-list" class="list"></ul></div>
+      <h2>Audiobooks</h2>
+      <form id="audio-filters">
+        <input type="search" name="q" placeholder="Title, author or narrator" aria-label="Find an audiobook" autocomplete="off">
+        <div class="row">
+          <div class="field"><span>Language</span><details class="many" data-name="language"><summary aria-label="Language"></summary><div></div></details></div>
+          <div class="field"><span>Sub-type</span><details class="many" data-name="subtype"><summary aria-label="Sub-type"></summary><div></div></details></div>
+          <label>From <select name="kind"></select></label>
+          <label>Heard <select name="heard"></select></label>
+          <label>Sort by <select name="sort"><option value="title">Title</option><option value="author">Author</option><option value="bought">Last bought</option><option value="short">Shortest</option><option value="long">Longest</option></select></label>
+          <button type="reset">Clear</button>
+        </div>
+      </form>
+      <p id="audio-count" class="hint" role="status"></p>
+      <ol id="audio-list" class="books"></ol>
+      <button type="button" id="audio-more" hidden>Show more</button>
+    </div>
+    <div id="reading" class="reader" hidden>
+      <aside>
+        <p><a href="#listen" data-tab="audiobooks">← All audiobooks</a></p>
+        <h2 id="listen-title"></h2>
+        <p id="listen-facts" class="facts"></p>
+        <p><a id="listen-book" title="The voice stops, and the book opens at this place" hidden>Read it yourself from here</a></p>
+        <ol id="listen-chapters" aria-label="Chapters"></ol>
+      </aside>
+      <div>
+        <article id="listen-text"></article>
+        <div id="player" hidden>
+          <button type="button" id="follow" hidden>Back to the sentence being read</button>
+          <p id="listen-other" class="two-places" role="status" hidden></p>
+          <p id="player-note" role="status"></p>
+          <input type="range" id="place" min="0" step="1" aria-label="Place in the audiobook">
+          <div class="keys">
+            <span><button type="button" id="sentence-back" title="One sentence back">← Sentence</button>
+              <button type="button" id="seconds-back" title="15 seconds back">−15 s</button>
+              <button type="button" id="play">Play</button>
+              <button type="button" id="seconds-on" title="15 seconds on">+15 s</button>
+              <button type="button" id="sentence-on" title="One sentence on">Sentence →</button></span>
+            <span id="clock"></span>
+            <span><select id="direct-voice" aria-label="Voice"></select>
+              <button type="button" id="voice-default" hidden></button>
+              <select id="speed" aria-label="Speed"></select>
+              <button type="button" id="text-smaller" aria-label="Smaller text">A−</button>
+              <button type="button" id="text-larger" aria-label="Larger text">A+</button></span>
+          </div>
+        </div>
+        <audio id="sound" preload="metadata"></audio>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" hidden>
+    <p><a id="back" href="#search">← Back</a></p>
+    <div class="reader">
+      <aside>
+        <h2 id="book-title"></h2>
+        <div id="book-details"></div>
+        <nav id="chapters" aria-label="Contents"></nav>
+      </aside>
+      <div class="viewer">
+        <div class="row" id="tools">
+          <label>Show <select id="view"></select></label>
+          <span id="turn"><button type="button" id="previous">← Previous</button> <button type="button" id="next">Next →</button></span>
+          <span id="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button> <button type="button" id="larger" aria-label="Larger text">A+</button></span>
+        </div>
+        <p id="problem" role="status"></p>
+        <p id="book-other" class="two-places" role="status" hidden></p>
+        <div id="frame"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pages" aria-label="Comic" hidden>
+    <div id="pages-top" class="bar">
+      <a id="pages-back" href="#comics" aria-label="Back">← Back</a>
+      <a id="pages-title" title="Show the details of this file"></a>
+      <span data-open><select id="pages-mode" aria-label="Pages"><option value="one">One page</option><option value="two">Two pages</option><option value="half">Half a page</option><option value="strip">All below each other</option></select></span>
+      <span data-open><select id="pages-way" aria-label="Direction"><option value="left">Left to right</option><option value="right">Right to left</option></select></span>
+      <span data-open><select id="pages-fit" aria-label="Size"><option value="whole">Whole page</option><option value="full">Full width</option></select></span>
+      <span data-open id="pages-width"><button type="button" id="pages-narrower" aria-label="Smaller">−</button> <button type="button" id="pages-wider" aria-label="Larger">+</button></span>
+      <button type="button" id="pages-full" title="Key: F">Full screen</button>
+    </div>
+    <div id="pages-view" tabindex="-1"></div>
+    <div id="pages-bottom" class="bar" data-open>
+      <button type="button" id="volume-before" title="The one before"></button>
+      <button type="button" id="pages-before" aria-label="Page back"></button>
+      <input type="range" id="pages-place" min="1" step="1" aria-label="Page">
+      <button type="button" id="pages-after" aria-label="Next page"></button>
+      <button type="button" id="volume-after" title="The next one"></button>
+      <span id="pages-count" role="status"></span>
+    </div>
+  </section>
+
+  <section id="selection" hidden>
+    <div class="found"><p id="selected" role="status"></p><button type="button" id="clear" hidden>Deselect all</button></div>
+    <p id="selection-list" hidden></p>
+    <div id="phone">
+      <h2>For your phone</h2>
+      <p id="phone-state" role="status">Looking up your marks…</p>
+      <div class="buttons">
+        <button type="button" id="phone-select" hidden></button>
+        <button type="button" id="phone-mark" hidden></button>
+        <button type="button" id="phone-unmark" hidden></button>
+        <button type="button" id="phone-sent" hidden></button>
+      </div>
+      <details id="phone-read" hidden><summary></summary><ul></ul><button type="button" id="phone-gone"></button></details>
+      <p id="phone-problem" role="status"></p>
+    </div>
+    <div class="actions" id="actions">
+      <form id="copy">
+        <h2>Copy to a folder</h2>
+        <p class="hint">For example to import them into Voice Dream. The library itself stays as it is.</p>
+        <label>Files <select name="format">
+          <option value="epub">EPUB, or PDF if there is no EPUB</option>
+          <option value="pdf">PDF, or EPUB if there is no PDF</option>
+          <option value="all">Every format of each book</option>
+        </select></label>
+        <label>Folders <select name="sorted">
+          <option value="">All files together</option>
+          <option value="yes">By genre: Psychology (Swedish)</option>
+        </select></label>
+        <label for="folder">Folder</label>
+        <div class="row"><input id="folder" name="folder" autocomplete="off" spellcheck="false" placeholder="C:\Users\…"><button type="button" id="choose">Choose…</button></div>
+        <p id="plan" role="status"></p>
+        <button id="copy-start" disabled>Copy</button> <button type="button" id="copy-stop" hidden>Stop</button>
+        <p id="copied" role="status"></p>
+      </form>
+      <form id="save">
+        <h2>Save as a list</h2>
+        <p class="hint">For making audiobooks with the voices chosen below, or to select the same books again later. It does not stand under "Lists". Books are kept in the order you selected them.</p>
+        <label>Name <input name="name" maxlength="80" autocomplete="off" required></label>
+        <button>Save list</button>
+        <p id="saved" role="status"></p>
+      </form>
+      <form id="sheet">
+        <h2>Rows for your reading sheet</h2>
+        <p class="hint">In the same columns as your sheet. Date, rating and notes stay empty. To paste, click the first empty cell under
+          "Type of Document"; the columns before and after it are not touched.</p>
+        <label>Books that you have as a file and on Audible <select name="heard">
+          <option value="">Fill in as read (Book)</option>
+          <option value="yes">Fill in as listened to (Audiobook)</option>
+        </select></label>
+        <button type="button" id="sheet-copy">Copy for pasting</button> <button>Save as CSV</button>
+        <p id="sheet-done" role="status"></p>
+      </form>
+      <form id="open-list" hidden>
+        <h2>Open a saved list</h2>
+        <label>List <select name="list"></select></label>
+        <button>Add these books</button>
+      </form>
+    </div>
+    <div id="voices" hidden>
+      <h2>Voices for audiobooks</h2>
+      <p id="voice-total" role="status"></p>
+      <div id="voice-languages"></div>
+      <p id="voice-problem" role="status"></p>
+    </div>
+    <ol id="basket" class="books"></ol>
+  </section>
+
+  <section id="wishes" hidden>
+    <form id="add-wishes">
+      <label for="lines">Add books, one per line</label>
+      <textarea id="lines" rows="4" spellcheck="false" placeholder="Sapiens, Harari&#10;Der Prozess - Kafka&#10;Sapiens, Harari [sv]&#10;9780141033570"></textarea>
+      <div class="found"><p class="hint">The author helps. A language can stand in brackets at the end. What you type here is sent to Open Library, and to
+        the Swedish catalogue Libris if needed, to find the details.</p><button>Add to the wishlist</button></div>
+      <p id="wish-step" role="status"></p>
+    </form>
+    <form id="wish-filters" class="row">
+      <label>Find <input name="q" type="text" autocomplete="off"></label>
+      <label>Source <select name="source"></select></label>
+      <label>Language <select name="language"></select></label>
+      <label>Show <select name="show"></select></label>
+      <label>Sort by <select name="sort"><option value="">Last added</option><option value="readers">Readers' rating</option></select></label>
+    </form>
+    <div class="found"><p id="wish-count" class="hint" role="status"></p><button type="button" id="wish-all"></button></div>
+    <ul id="wish-list" class="list"></ul>
+    <button type="button" id="wish-more" hidden>Show more</button>
+  </section>
+
+  <section id="audible" hidden>
+    <p id="audible-count" role="status">Comparing Audible with your sheet…</p>
+    <div id="differences"></div>
+  </section>
+
+  <section id="import" hidden>
+    <form id="check">
+      <p class="hint">Point to a folder with new books. It may have subfolders. Each file is checked for viruses, read, and compared with
+        the library. Then you see what is new, what it would be called and where it would go, and you choose what is copied into the library.
+        The files in your folder stay as they are.</p>
+      <label for="new-folder">Folder with new books</label>
+      <div class="row"><input id="new-folder" autocomplete="off" spellcheck="false" placeholder="D:\…"><button type="button" id="choose-new">Choose…</button><button id="check-start">Check</button></div>
+      <p id="step" role="status"></p>
+    </form>
+    <div id="arrivals"></div>
+  </section>
+
+  <section id="log" hidden>
+    <div class="found">
+      <p id="log-count" role="status">Reading your sheet…</p>
+      <button type="button" id="log-update">Update from your sheet…</button>
+    </div>
+    <p id="log-step" class="hint" role="status"></p>
+    <form id="log-new" hidden>
+      <p class="hint">In Google Sheets, open the tab "Read" and choose File, Download, Comma-separated values (.csv). Then pick
+        that file here. Your sheet decides what counts as read; nothing is changed in it.</p>
+      <input type="file" id="log-file" accept=".csv" aria-label="The CSV of your reading sheet">
+    </form>
+    <form id="log-filters">
+      <input type="search" name="q" placeholder="Title, author, series, topic, ISBN or note" aria-label="Find in what you have read" autocomplete="off">
+      <div class="row">
+        <label>Show <select name="state"></select></label>
+        <label>Language <select name="language"></select></label>
+        <label>Fiction <select name="fiction"></select></label>
+        <label>Type <select name="type"></select></label>
+        <label>Genre <select name="genre"></select></label>
+        <label>Where <select name="where"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+      <details id="log-rest"><summary>More filters</summary><div class="row">
+        <label>Sub-type <select name="subtype"></select></label>
+        <label>Topic <input name="topic" list="log-topics" autocomplete="off"></label>
+        <label>Author <input name="author" list="log-authors" autocomplete="off"></label>
+        <label>Series <input name="series" list="log-series" autocomplete="off"></label>
+        <label>Form <select name="form"></select></label>
+        <label>Rating <select name="rating"></select></label>
+        <label>Read from <input name="from" type="date"></label>
+        <label>Read until <input name="until" type="date"></label>
+        <label>Published from <input name="first" type="number" class="year"></label>
+        <label>Published until <input name="last" type="number" class="year"></label>
+      </div></details>
+      <datalist id="log-topics"></datalist><datalist id="log-authors"></datalist><datalist id="log-series"></datalist>
+    </form>
+    <div id="log-views" class="views"><a data-view="overview">Overview</a><a data-view="breakdown">Breakdown</a><a data-view="periods">Periods</a><a data-view="list">List</a></div>
+
+    <div id="log-overview" hidden>
+      <dl id="log-tiles" class="tiles"></dl>
+      <div class="row">
+        <label>Over time <select id="log-measure"></select></label>
+        <label>By <select id="log-step-size"><option value="year">Year</option><option value="month" selected>Month</option><option value="week">Week</option></select></label>
+      </div>
+      <div id="log-chart"></div>
+      <p id="log-undated" class="hint"></p>
+    </div>
+    <div id="log-breakdown" hidden>
+      <div class="row"><label>For each <select id="log-group"></select></label></div>
+      <p class="hint">Click a column to sort by it, and a name to see what is behind it. Something with several languages, genres, topics
+        or authors counts in full for each of them, as in your sheet.</p>
+      <div class="scroll"><table id="log-table"></table></div>
+      <button type="button" id="log-all" hidden></button>
+    </div>
+    <div id="log-periods" hidden>
+      <div class="row">
+        <label>Count <select id="log-what"></select></label>
+        <label>As <select id="log-as"><option value="1">Total</option><option value="day">Average per day</option><option value="week">Average per week</option><option value="month">Average per month</option></select></label>
+        <label>Periods <select id="log-spans"></select></label>
+      </div>
+      <p class="hint" id="log-spans-hint"></p>
+      <div class="scroll"><table id="log-period-table"></table></div>
+    </div>
+    <div id="log-list" hidden>
+      <div class="row"><label>Sort by <select id="log-sort"></select></label></div>
+      <ol id="log-books" class="books plain"></ol>
+      <button type="button" id="log-more" hidden>Show more</button>
+    </div>
+  </section>
+
+  <section id="breakdown" hidden>
+    <div class="row">
+      <label>Count <select id="counted"></select></label>
+      <button id="open-all" type="button">Open all languages</button>
+    </div>
+    <p class="hint">Each book counts once per language, however many files it has. Click a number to see the books.</p>
+    <div id="tree"></div>
+  </section>
+  <footer id="phone-foot"><p id="phone-note" role="status"></p><button type="button" id="phone-forget">Remove the access key from this device</button></footer>
+  <p id="phone-said" role="status" hidden></p>
+</main>
+</body>
+</html>
