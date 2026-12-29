@@ -10,14 +10,21 @@
 .phone-fold { display: block; margin-top: 10px; border: 0; padding: 0 2px; background: none; color: var(--green); }
 .phone form.folded > :is(.row, details) { display: none; }
 
-.phone :is(#restart, #covers, a[href="#import"], #copy, #save, #sheet, #open-list, #voices, .comics-update, button[aria-label^="Reset "], #article-key, #article-ask, #log-update, #log-new, #heard-update, #heard-new, #comic-origin, label[for=comic-origin], .player, #inside, #my-article-journals > p:has(button), #listen-shelf > .hint:first-child) { display: none !important; }
+.phone #wish-list > li { grid-template-columns: 30px minmax(0, 1fr); } .phone #wish-list > li > :nth-child(n + 3) { grid-column: 2; }
+.phone .more dl { grid-template-columns: max-content minmax(0, 1fr); }
+.phone .belongs input[type=text] { flex: 1 0 100%; width: 100%; }
+
+.phone :is(#restart, #covers, a[href="#import"], #copy, #save, #sheet, #open-list, #voices, .comics-update, button[aria-label^="Reset "], #article-key, #article-ask, #log-update, #log-new, #heard-update, #heard-new, #assistant-again, #comic-origin, label[for=comic-origin], .player, #inside, #my-article-journals > p:has(button), #listen-shelf > .hint:first-child) { display: none !important; }
 .phone #menu-views a[href="#inside"] { display: none; }
 
 #phone-setup { max-width: 460px; margin: 20px 0; }
 #phone-setup input { width: 100%; margin: 4px 0 12px; }
 #phone-bad { color: light-dark(#8a4b00, #e5b06a); }
 .closed main > :not(#phone-setup, #phone-foot), .closed header nav { display: none !important; }
-#phone-renewed { margin: 0 0 12px; }
+#phone-renewed, #phone-refused { margin: 0 0 12px; }
+#phone-refused { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+#phone-refused p { margin: 0; }
+#phone-refused ul { margin: 6px 0 10px; padding-left: 20px; }
 #phone-foot { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
 #phone-foot button { font-size: 14px; color: var(--soft); }
 #phone-said { position: fixed; z-index: 9; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0; padding: 12px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); text-align: center; }

@@ -13,8 +13,36 @@
     several: ["With several books", (one) => one.some.length > 1],
     read: ["Read something of", (one) => one.read > 0],
     unread: ["Nothing read yet", (one) => !one.read],
+    unsure: ["Unsure for some books", (one) => one.some.some((book) => book.publisher_from === "unsure")],
   };
   const facts = (some) => [many(some.length, wordOf()), read(some) ? `${short(read(some))} read` : null].filter(Boolean).join(", ");
+  groups.publisherOf = (book) => {
+    const place = make("span", {}), said = make("span", { class: "hint", role: "status" });
+    async function say(name) {
+      const answer = await send("publisher", { id: book.id, name });
+      if (answer.problem) return void (said.textContent = ` ${answer.problem}`);
+      Object.assign(book, answer);
+      tell();
+    }
+    function tell() {
+      const from = { you: " chosen by you ", unsure: " unsure, from another edition " }[book.publisher_from] ?? " ";
+      said.textContent = "";
+      const name = !book.publisher ? "Not known" : book.house ? make("a", { href: link(book.house) }, book.publisher) : book.publisher;
+      place.replaceChildren(name, make("span", { class: "hint" }, from), ...(book.publisher_from === "unsure" ? [button("That is right", () => say(book.publisher)), " "] : []),
+        ...(book.files.length ? [button("Change", write)] : []), said);
+    }
+    function write() {
+      const field = make("input", { type: "text", maxlength: "200", placeholder: "Name of the publisher", "aria-label": `Publisher of ${book.title}` });
+      const box = make("form", { class: "belongs" }, field, make("button", {}, "Keep"), book.publisher ? button("None", () => say("-")) : null,
+        book.publisher_from === "you" ? button("Take my choice back", () => say(null)) : null, button("Cancel", tell), said);
+      field.value = book.publisher ?? "";
+      box.addEventListener("submit", (event) => { event.preventDefault(); if (field.value.trim()) say(field.value.trim()); });
+      place.replaceChildren(box);
+      field.focus();
+    }
+    tell();
+    return place;
+  };
   groups.publishers = {
     sorts: { most: "Most books", read: "Most read", title: "Name" },
     async load() {},
@@ -44,9 +72,11 @@
     find: (name) => { const some = books.filter((book) => book.house === name && ["book", "audiobook"].includes(book.type)); return some.length ? { name, some } : null; },
     page({ name, some }) {
       const here = some.filter((book) => !part || PARTS[part].holds(book)), rest = some.filter((book) => !here.includes(book));
+      const unsure = here.filter((book) => book.publisher_from === "unsure").length;
       const spelled = [...new Set(some.map((book) => book.publisher))].filter((other) => other !== name).sort(compare);
       return [make("div", { class: "found" }, make("h2", {}, name), here.length ? groups.selectAll(here) : null), make("p", { class: "facts" }, facts(here)),
-        spelled.length ? make("p", { class: "hint" }, `Also written: ${spelled.join("; ")}`) : null, ...groups.byLanguage(here), ...groups.rest(rest)];
+        spelled.length ? make("p", { class: "hint" }, `Also written: ${spelled.join("; ")}`) : null,
+        unsure ? make("p", { class: "hint" }, `Unsure for ${many(unsure, "book")}: only another edition from the same year names this publisher. Each can be corrected under the book.`) : null, ...groups.byLanguage(here), ...groups.rest(rest)];
     },
   };
 }

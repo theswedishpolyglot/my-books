@@ -69,7 +69,7 @@ $('filters').onreset=()=>setTimeout(()=>{for(const f of F)if(MANY.includes(f))fi
 $('forget').onclick=async()=>{if($('forget').dataset.sure){await Covers.forget();for(const k of['key','marks','unsaved','reviews','unsaved.reviews','books','comics','look','covers'])localStorage.removeItem('library.'+k);location.reload()}else{$('forget').dataset.sure=1;$('forget').textContent=store.waiting()||reviews.waiting()?'Some marks are not saved yet. Tap again to remove the key anyway':'Tap again to remove the key'}};
 async function open(){
   const answer=await store.read('books.json');
-  if(!answer.ok){const why=answer.status===401?'GitHub does not accept this key. It may be mistyped, expired or removed.':answer.status===404||answer.status===403?'This key cannot open the library. Check that it has access to library-marks.':'GitHub cannot be reached. Check the connection and try again.';
+  if(!answer.ok){const why=answer.status===401?'GitHub does not accept this key. It may be mistyped, expired or removed.':answer.status===404||answer.status===403?'This key cannot open the library. Check that it has access to the right repository.':'GitHub cannot be reached. Check the connection and try again.';
     if(answer.status||!localStorage['library.books']){$('bad').textContent=why;$('setup').hidden=false;$('lib').hidden=$('nav').hidden=$('foot').hidden=true;return false}}
   let text=answer.ok?await answer.text():localStorage['library.books'];
   if(answer.ok)try{localStorage['library.books']=text}catch{}

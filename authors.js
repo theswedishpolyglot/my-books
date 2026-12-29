@@ -126,7 +126,7 @@
       ask?.addEventListener("click", () => list(one, place, sum, true));
       place.replaceChildren(problem, items.length ? Completion.show(items, { series: got.series, few: 24, state, foot, open: groups.series.open }) : "", ask ?? "", ...put, ...folded("Perhaps by somebody else with this name", got.perhaps.filter((book) => !isAside(book))),
         make("p", { class: "hint" }, ...(!known ? ["The list of what authors wrote is not on this computer yet."] : !one.sure ? ["What is missing is not known. None of your books was found under this name at Open Library, so it could be somebody else with the same name."]
-          : ["The titles come from ", outside(`https://openlibrary.org/authors/${one.key}`, "Open Library"), " and Wikidata. The list is not complete, and now and then it has a book of yours under another title."])));
+          : ["The titles come from ", outside(`https://openlibrary.org/authors/${one.key}`, "Open Library"), " and Wikidata. The list is not complete, and now and then it has a book of yours under another title."])), groups.toldBy(got.works));
     }
     show();
   }

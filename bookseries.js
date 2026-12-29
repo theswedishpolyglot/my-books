@@ -36,6 +36,14 @@ window.Groups = {};
       elsewhere: (code) => (away.some(({ book }) => !code || book.language === code) ? groups.otherwise() : null),
     };
   });
+  groups.toldBy = (works) => {
+    const from = [...new Set(works.flatMap((work) => Object.values(work.languages).map((one) => one.from)).filter(Boolean))].map((address) => new URL(address)), articles = from.filter(({ hostname }) => hostname.endsWith("wikipedia.org")).sort((a, b) => compare(a.href, b.href));
+    const outside = (href, ...text) => make("a", { href, target: "_blank", rel: "noopener noreferrer" }, ...text), libris = from.length > articles.length;
+    if (!from.length) return "";
+    const named = articles.flatMap((one, i) => [i ? ", " : "", outside(one.href, decodeURIComponent(one.pathname.replace("/wiki/", "")).replaceAll("_", " ")), ` (${languageName(one.hostname.split(".")[0])})`]);
+    return make("div", { class: "hint" }, "Some editions come from ", ...(libris ? [outside("https://libris.kb.se", "Libris")] : []), ...(libris && articles.length ? [" and "] : []),
+      ...(articles.length ? ["Wikipedia (", outside("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ")"] : []), ".", articles.length ? make("details", {}, make("summary", {}, `The articles at Wikipedia (${articles.length})`), ...named) : "");
+  };
   const copyOf = (book, more = {}) => ({ language: book.language ?? "", title: book.title, link: bookLink(book), kind: soundOnly(book) ? "audiobook" : "book", picture: Object.assign((title) => picture(coverOf(book)?.id, title), { covered: Boolean(coverOf(book)) }), ...more });
   function volumesOf(record) {
     const id = record.id.split("|")[0], one = inPart(record);
@@ -174,7 +182,7 @@ window.Groups = {};
       make("p", { class: "facts" }, ...one.authors.flatMap((name, i) => [i ? ", " : "", make("a", { href: groups.link({ author: name }) }, name)]), ` · ${many(some.length, wordOf())} in your library`),
       Completion.show(one.items(), { series, inTab: one.in, more, above, word: (code) => (shownIn(code) ? "volume" : "book"), alone: true }),
       make("p", { class: "hint" }, "The list of books comes from ", make("a", { href: `https://www.wikidata.org/wiki/${id}`, target: "_blank", rel: "noopener noreferrer" }, "Wikidata"),
-        ", and the languages and covers of missing ones from Open Library. Neither is complete, so a translation can exist that is not told of here.")];
+        ", and the languages and covers of missing ones from Open Library. Neither is complete, so a translation can exist that is not told of here."), groups.toldBy(one.about.works)];
   }
   function plainPage(one) {
     const at = (book) => (book.number == null ? Infinity : Number.parseFloat(book.number));

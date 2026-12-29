@@ -8,41 +8,41 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My library">
 <title>My library</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23326b57' d='M2 2h3v12H2zM6 4h3v10H6zM10 3l3-1 3 11-3 1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=5019f962">
-<link rel="stylesheet" href="shell.css?v=5019f962">
-<script src="marks.js?v=5019f962"></script>
-<script src="shell.js?v=5019f962"></script>
-<script src="many.js?v=5019f962" defer></script>
-<script src="menu.js?v=5019f962" defer></script>
-<script src="app.js?v=5019f962" defer></script>
-<script src="log.js?v=5019f962" defer></script>
-<script src="comics.js?v=5019f962" defer></script>
-<script src="completion.js?v=5019f962" defer></script>
-<script src="comicviews.js?v=5019f962" defer></script>
-<script src="comictitles.js?v=5019f962" defer></script>
-<script src="comicseries.js?v=5019f962" defer></script>
-<script src="discover.js?v=5019f962" defer></script>
-<script src="myarticles.js?v=5019f962" defer></script>
-<script src="articles.js?v=5019f962" defer></script>
-<script src="bookdiscover.js?v=5019f962" defer></script>
-<script src="audiodiscover.js?v=5019f962" defer></script>
-<script src="pages.js?v=5019f962" defer></script>
-<script src="places.js?v=5019f962" defer></script>
-<script src="audiobooks.js?v=5019f962" defer></script>
-<script src="listen.js?v=5019f962" defer></script>
-<script src="voices.js?v=5019f962" defer></script>
-<script src="phone.js?v=5019f962" defer></script>
-<script src="review.js?v=5019f962" defer></script>
-<script src="reviewing.js?v=5019f962" defer></script>
-<script src="bookseries.js?v=5019f962" defer></script>
-<script src="authors.js?v=5019f962" defer></script>
-<script src="franchises.js?v=5019f962" defer></script>
-<script src="publishers.js?v=5019f962" defer></script>
-<script src="narrators.js?v=5019f962" defer></script>
-<script src="readnext.js?v=5019f962" defer></script>
-<script src="lists.js?v=5019f962" defer></script>
-<script src="reading.js?v=5019f962" defer></script>
-<script src="restart.js?v=5019f962" defer></script>
+<link rel="stylesheet" href="style.css?v=71e43f73">
+<link rel="stylesheet" href="shell.css?v=71e43f73">
+<script src="marks.js?v=71e43f73"></script>
+<script src="shell.js?v=71e43f73"></script>
+<script src="many.js?v=71e43f73" defer></script>
+<script src="menu.js?v=71e43f73" defer></script>
+<script src="app.js?v=71e43f73" defer></script>
+<script src="log.js?v=71e43f73" defer></script>
+<script src="comics.js?v=71e43f73" defer></script>
+<script src="completion.js?v=71e43f73" defer></script>
+<script src="comicviews.js?v=71e43f73" defer></script>
+<script src="comictitles.js?v=71e43f73" defer></script>
+<script src="comicseries.js?v=71e43f73" defer></script>
+<script src="discover.js?v=71e43f73" defer></script>
+<script src="myarticles.js?v=71e43f73" defer></script>
+<script src="articles.js?v=71e43f73" defer></script>
+<script src="bookdiscover.js?v=71e43f73" defer></script>
+<script src="audiodiscover.js?v=71e43f73" defer></script>
+<script src="pages.js?v=71e43f73" defer></script>
+<script src="places.js?v=71e43f73" defer></script>
+<script src="audiobooks.js?v=71e43f73" defer></script>
+<script src="listen.js?v=71e43f73" defer></script>
+<script src="voices.js?v=71e43f73" defer></script>
+<script src="phone.js?v=71e43f73" defer></script>
+<script src="review.js?v=71e43f73" defer></script>
+<script src="reviewing.js?v=71e43f73" defer></script>
+<script src="bookseries.js?v=71e43f73" defer></script>
+<script src="authors.js?v=71e43f73" defer></script>
+<script src="franchises.js?v=71e43f73" defer></script>
+<script src="publishers.js?v=71e43f73" defer></script>
+<script src="narrators.js?v=71e43f73" defer></script>
+<script src="readnext.js?v=71e43f73" defer></script>
+<script src="lists.js?v=71e43f73" defer></script>
+<script src="reading.js?v=71e43f73" defer></script>
+<script src="restart.js?v=71e43f73" defer></script>
 </head>
 <body>
 <header>
@@ -60,6 +60,7 @@
     <p><a href="marks/">Mark books quickly</a></p>
   </form>
   <p id="phone-renewed" role="status" hidden></p>
+  <div id="phone-refused" role="status" hidden></div>
   <p id="renewed" role="status" hidden></p>
   <p id="status" role="status">Fetching your library. The first time takes a little while.</p>
 
@@ -86,7 +87,7 @@
         <label>Format <select name="format"></select></label>
         <label>Sort by <select name="sort">
           <option value="title">Title</option><option value="author">Author</option><option value="year">Newest</option>
-          <option value="read_on">Last read</option><option value="readers">Readers' rating</option><option value="rating">My rating</option><option value="words">Shortest</option>
+          <option value="read_on">Last read</option><option value="readers">Readers' rating</option><option value="amazon">Amazon's rating</option><option value="rating">My rating</option><option value="words">Shortest</option>
         </select></label>
         <label hidden>Show <select name="show"></select></label>
         <button type="reset">Clear</button>
@@ -147,7 +148,7 @@
         <label>Source <select name="source"></select></label>
         <label>Format <select name="format"></select></label>
         <label>Published until <input name="until" type="number" class="year" placeholder="any year"></label>
-        <label>Order <select name="sort"><option value="subject">Subject</option><option value="old">Oldest</option><option value="year">Newest</option><option value="readers">Readers' rating</option><option value="title">Title</option></select></label>
+        <label>Order <select name="sort"><option value="subject">Subject</option><option value="old">Oldest</option><option value="year">Newest</option><option value="readers">Readers' rating</option><option value="amazon">Amazon's rating</option><option value="title">Title</option></select></label>
         <button type="reset">Clear</button>
       </div>
     </form>
@@ -247,15 +248,15 @@
       <div class="row">
         <label>Fiction <select name="fiction"><option value="">Either</option><option value="fiction">Fiction</option><option value="non-fiction">Non-fiction</option></select></label>
         <div class="field"><span>Subject (all of them)</span><details class="many" data-name="subject"><summary aria-label="Subject"></summary><div></div></details></div>
-        <label hidden>Rating <select name="rating"><option value="">Any</option><option value="4.8">4.8 or more</option><option value="4.7">4.7 or more</option><option value="4.6">4.6 or more</option><option value="4.5">4.5 or more</option><option value="4.3">4.3 or more</option><option value="4">4.0 or more</option></select></label>
-        <label hidden>Rated by <select name="raters"><option value="">Any number</option><option value="100">100 people or more</option><option value="300">300 or more</option><option value="1000">1,000 or more</option><option value="3000">3,000 or more</option><option value="10000">10,000 or more</option><option value="30000">30,000 or more</option></select></label>
+        <label>Rating <select name="rating"><option value="">Any</option><option value="4.8">4.8 or more</option><option value="4.7">4.7 or more</option><option value="4.6">4.6 or more</option><option value="4.5">4.5 or more</option><option value="4.3">4.3 or more</option><option value="4">4.0 or more</option></select></label>
+        <label>Rated by <select name="raters"><option value="">Any number</option><option value="100">100 people or more</option><option value="300">300 or more</option><option value="1000">1,000 or more</option><option value="3000">3,000 or more</option><option value="10000">10,000 or more</option><option value="30000">30,000 or more</option></select></label>
         <label>For children <select name="children"><option value="">Left out</option><option value="yes">Included</option></select></label>
         <label id="books-audio" hidden>Audiobook <select name="audio"><option value="">Either</option><option value="yes">Also as an audiobook</option></select></label>
         <label id="books-top">Only the most rated <select name="top"><option value="">All</option><option value="100">Top 100</option><option value="250">Top 250</option><option value="500">Top 500</option><option value="1000">Top 1,000</option></select></label>
         <label>Published in or after <input name="from" type="number" class="year" placeholder="any year"></label>
         <label>Language <select name="language"><option value="">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="ja">Japanese</option><option value="any">Any</option></select></label>
         <label>Show <select name="show"></select></label>
-        <label>Sort by <select name="sort"><option value="">Suggested for you</option><option value="new">Newest</option></select></label>
+        <label>Sort by <select name="sort"><option value="">Suggested for you</option><option value="rating">Best rated</option><option value="levels">Number of ratings, then rating</option><option value="gems">Hidden gems</option><option value="popular">Best known</option><option value="new">Newest</option></select></label>
         <button type="reset">Clear</button>
       </div>
     </form>
@@ -265,7 +266,7 @@
     <ul id="books-list" class="finds"></ul>
     <button type="button" id="books-more" hidden>Show more</button>
     <p class="hint">On the phone the filters look among the first 300 of each order. All of them are on the laptop.</p>
-    <p class="hint">Descriptions and what the same readers liked are from Amazon until 2023 (<a href="https://amazon-reviews-2023.github.io" target="_blank" rel="noopener noreferrer">Amazon Reviews 2023</a>, for your own use only).
+    <p class="hint">Ratings, descriptions and what the same readers liked are from Amazon until 2023 (<a href="https://amazon-reviews-2023.github.io" target="_blank" rel="noopener noreferrer">Amazon Reviews 2023</a>, for your own use only).
       Many first years are from <a href="https://github.com/zygmuntz/goodbooks-10k" target="_blank" rel="noopener noreferrer">goodbooks-10k</a> (CC BY-SA 4.0), covers from <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a>.
       Audiobooks are from <a href="https://hardcover.app" target="_blank" rel="noopener noreferrer">Hardcover</a>, whose list has gaps, so a book without this note can still be an audiobook.
       The comparison is made on the laptop; what you have read is not sent anywhere. "Search at Audible" tells Audible the title and author when you press it.</p>
@@ -525,16 +526,18 @@
       <label for="lines">Add books, one per line</label>
       <textarea id="lines" rows="4" spellcheck="false" placeholder="Sapiens, Harari&#10;Der Prozess - Kafka&#10;Sapiens, Harari [sv]&#10;9780141033570"></textarea>
       <div class="found"><p class="hint">The author helps. A language can stand in brackets at the end. What you type here is sent to Open Library, and to
-        the Swedish catalogue Libris if needed, to find the details.</p><button>Add to the wishlist</button></div>
+        the Swedish catalogue Libris if needed, to find the details.</p><label>Add to <select name="list"><option value="">My own list</option><option value="todo">Microsoft To Do</option></select></label><button>Add to the wishlist</button></div>
       <p id="wish-step" role="status"></p>
     </form>
     <form id="wish-filters" class="row">
       <label>Find <input name="q" type="text" autocomplete="off"></label>
-      <label>Source <select name="source"></select></label>
+      <label>Wishlist <select name="source"></select></label>
+      <label>Type <select name="type"></select></label>
       <label>Language <select name="language"></select></label>
       <label>Show <select name="show"></select></label>
-      <label>Sort by <select name="sort"><option value="">Last added</option><option value="readers">Readers' rating</option></select></label>
+      <label>Sort by <select name="sort"><option value="">My own lists first</option><option value="readers">Readers' rating</option></select></label>
     </form>
+    <p id="wish-assistant" class="hint" hidden></p>
     <div class="found"><p id="wish-count" class="hint" role="status"></p><button type="button" id="wish-all"></button></div>
     <ul id="wish-list" class="list"></ul>
     <button type="button" id="wish-more" hidden>Show more</button>
@@ -569,7 +572,7 @@
       <input type="file" id="log-file" accept=".csv" aria-label="The CSV of your reading sheet">
     </form>
     <form id="log-filters">
-      <input type="search" name="q" placeholder="Title, author, series, topic, ISBN or note" aria-label="Find in what you have read" autocomplete="off">
+      <input type="search" name="q" placeholder="Title, author, series, topic or ISBN" aria-label="Find in what you have read" autocomplete="off">
       <div class="row">
         <label>Show <select name="state"></select></label>
         <label>Language <select name="language"></select></label>

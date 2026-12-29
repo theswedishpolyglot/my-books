@@ -167,7 +167,7 @@ function details(book, inside) {
   }
   const translators = book.audio.flatMap((one) => window.Groups.peopleIn(one.translators));
   if (translators.length) list.append(make("dt", {}, "Translator"), make("dd", {}, ...window.Groups.linked("translator", [...new Set(translators)])));
-  if (book.publisher) list.append(make("dt", {}, "Publisher"), make("dd", {}, book.house ? make("a", { href: window.Groups.link({ publisher: book.house }) }, book.publisher) : book.publisher));
+  if (book.publisher || book.files.length) list.append(make("dt", {}, "Publisher"), make("dd", {}, window.Groups.publisherOf(book)));
   if (book.files.length + book.audio.length && ["book", "audiobook"].includes(book.type)) list.append(make("dt", {}, "Sub-type"), make("dd", {}, subtypeOf(book)), make("dt", {}, "Franchise"), make("dd", {}, window.Groups.franchiseOf(book)));
   const aloud = readable(book) ? make("p", {}, make("a", { href: `#listen?book=${readable(book).id}` }, "Read aloud")) : null;
   const series = book.series ? make("p", {}, make("a", { href: "#series?" + new URLSearchParams({ q: book.series }) }, `Series: ${book.series}`), book.number ? `, number ${book.number}` : "") : null;
@@ -828,7 +828,8 @@ $("#check").addEventListener("submit", async (event) => {
   arrivals();
 });
 const wishForm = $("#wish-filters");
-const WISH_SOURCES = { manual: "Manual", audible: "Audible" };
+const WISH_SOURCES = { manual: "Manual", todo: "Microsoft To Do", audible: "Audible" };
+const WISH_TYPES = { book: "Books", article: "Articles", comic: "Comics", "text document": "Documents" };
 const WISH_SHOW = {
   "": ["Everything", () => true],
   check: ["To check", (wish) => ["unsure", "not found", "waiting"].includes(wish.state)],
@@ -838,7 +839,8 @@ const WISH_SHOW = {
   read: ["Read already", (wish) => wish.read?.length > 0],
   unread: ["Not read in any language", (wish) => wish.state === "found" && !wish.read.length],
 };
-const wishSource = (wish) => (wish.asin ? "audible" : "manual");
+const wishType = (wish) => wish.book.type ?? "book";
+let assistant = {};
 let wished = [], wishShown = STEP, wishing = false, wishFound = [];
 const wishBooks = new Map();
 function asBook(wish) {
@@ -849,13 +851,15 @@ function asBook(wish) {
 }
 function takeWishes(list) {
   wished = list;
-  for (const wish of wished) asBook(wish);
+  for (const wish of wished) { for (const name of wish.lists ?? []) WISH_SOURCES[name] ??= `${name[0].toUpperCase()}${name.slice(1)} assistant`; wish.lists ??= [wish.asin ? "audible" : "manual"]; asBook(wish); }
   const there = new Set(wished.map((wish) => `w${wish.id}`));
   select([...selected].filter((book) => book.wish && !there.has(book.id)), false);
 }
 async function change(wish, what) {
-  const answer = await send("change", { id: wish.id, ...what });
-  if (answer.problem) return void ($("#wish-step").textContent = answer.problem);
+  for (const id of what.remove ? wish.ids ?? [wish.id] : [wish.id]) {
+    const answer = await send("change", { id, ...what });
+    if (answer.problem) return void ($("#wish-step").textContent = answer.problem);
+  }
   await wishes();
 }
 function button(text, action, attributes = {}) {
@@ -864,9 +868,11 @@ function button(text, action, attributes = {}) {
   return element;
 }
 const bookFacts = (book) => [book.authors?.replaceAll("; ", ", "), book.year, book.language ? languageName(book.language) : "language not known"];
+const LINKS = { "libris.kb.se": "Libris", "openlibrary.org": "Open Library", "pubmed.ncbi.nlm.nih.gov": "PubMed", "pmc.ncbi.nlm.nih.gov": "Open the article", "www.audible.com": "Audible" };
+const linkName = (link) => LINKS[new URL(link).hostname] ?? "Open";
 function wishRow(wish) {
   const book = wish.book, facts = [], lines = [], tools = [];
-  if (wish.state === "found") facts.push(...bookFacts(book), book.journal, pages(wish), length(book.minutes), book.price ? `price ${book.price}` : null, readersOf(book));
+  if (wish.state === "found") facts.push(...bookFacts(book), book.kind, book.journal, pages(wish), length(book.minutes), book.price ? `price ${book.price}` : null, readersOf(book));
   for (const one of wish.here ?? []) {
     const other = one.language !== book.language;
     const what = `${one.sure ? "In your library" : "Perhaps in your library"}${other ? ` in ${languageName(one.language)}` : ""}: `;
@@ -878,9 +884,12 @@ function wishRow(wish) {
   const readHere = wish.read?.includes(book.language), others = (wish.read ?? []).filter((code) => code !== book.language);
   if (others.length) lines.push(make("small", {}, `Read in ${others.map(languageName).join(", ")}`));
   for (const title of wish.perhaps_read ?? []) lines.push(make("small", {}, `Perhaps read: "${title}" in your sheet`));
+  if (book.why) lines.push(make("small", { class: "why", lang: "sv" }, book.why));
+  if (book.topics?.length) lines.push(make("small", { title: book.topics.join(", ") }, `${book.first ? "Read first · " : ""}Recommended for: ${book.topics.slice(0, 4).join(", ")}${book.topics.length > 4 ? ` and ${book.topics.length - 4} more` : ""}`));
+  else if (book.first) lines.push(make("small", {}, "Read first"));
   if (wish.state === "waiting") lines.push(make("small", {}, "Waiting to be looked up"));
   if (wish.state === "not found") lines.push(make("small", { class: "look" }, "Not found. Remove it and write it another way, for example with the author or the ISBN."));
-  if (!wish.asin && !book.comic && !book.article && !book.wanted && wish.state !== "waiting") {
+  if (!wish.asin && !wish.item && !book.comic && !book.article && !book.wanted && wish.state !== "waiting") {
     const language = make("select", { "aria-label": "Language" }, make("option", { value: "" }, "Any language"),
       ...["en", "sv", "de", "fr", "es", "it", "pt", "nl", "da", "no", "ja", "zh", "pl", "ca", "ko"].map((code) => make("option", { value: code }, languageName(code))));
     if (wish.language && ![...language.options].some((option) => option.value === wish.language)) language.append(make("option", { value: wish.language }, languageName(wish.language)));
@@ -888,14 +897,14 @@ function wishRow(wish) {
     language.addEventListener("change", () => change(wish, { language: language.value }));
     tools.push(language);
   }
-  tools.push(button("Remove", () => change(wish, { remove: true })));
-  const link = book.link ? make("a", { href: book.link, target: "_blank", rel: "noopener noreferrer" }, wish.asin ? "Audible" : book.comic ? "MangaBaka" : book.article ? "Open the article" : "Open Library") : null;
+  tools.push(button("Remove", () => change(wish, { remove: true }), wish.lists.length > 1 ? { title: `Takes it off ${wish.lists.map((name) => WISH_SOURCES[name]).join(" and ")}` } : {}));
+  const link = book.link ? make("a", { href: book.link, target: "_blank", rel: "noopener noreferrer" }, wish.asin ? "Audible" : book.comic ? "MangaBaka" : book.article ? "Open the article" : linkName(book.link)) : null;
   const title = wish.state === "found" ? (book.subtitle ? `${book.title}: ${book.subtitle}` : book.title) : wish.line;
-  const typed = wish.state === "found" && !wish.asin && !book.comic && !book.article && !book.wanted ? make("small", {}, `You wrote: ${wish.line}`) : null;
+  const typed = wish.state === "found" && !wish.asin && !wish.item && !book.comic && !book.article && !book.wanted ? make("small", {}, `You wrote: ${wish.line}`) : null;
   const tick = make("input", { type: "checkbox", "aria-label": `Select ${title}` });
   tick.checked = selected.has(asBook(wish));
   tick.addEventListener("change", () => { select([asBook(wish)], tick.checked); wishAll(); });
-  const item = make("li", {}, tick, make("div", {}, make("span", { class: "title" }, title, chip(WISH_SOURCES[wishSource(wish)])),
+  const item = make("li", {}, tick, make("div", {}, make("span", { class: "title" }, title, ...wish.lists.map((name) => chip(WISH_SOURCES[name]))),
     make("span", { class: "read" }, readHere ? "✓ Read" : ""), make("small", {}, facts.filter(Boolean).join(" · ")), ...lines, typed), make("div", { class: "tools" }, link, ...tools));
   if (wish.options.length && (wish.state === "unsure" || wish.options.length > 1 || wish.state === "not found")) {
     const choices = make("ul", {}, ...wish.options.map((option, i) => make("li", {}, button("This one", () => change(wish, { option: i })),
@@ -918,16 +927,20 @@ $("#wish-all").addEventListener("click", () => {
 });
 function showWishes() {
   const wanted = Object.fromEntries(new FormData(wishForm)), words = plain(wanted.q).split(/\s+/).filter(Boolean);
-  const fits = (wish, except) => (except === "source" || !wanted.source || wishSource(wish) === wanted.source)
+  const fits = (wish, except) => (except === "source" || !wanted.source || wish.lists.includes(wanted.source))
+    && (except === "type" || !wanted.type || wishType(wish) === wanted.type)
     && (except === "language" || !wanted.language || (wish.book.language || NONE) === wanted.language)
     && (except === "show" || WISH_SHOW[wanted.show || ""][1](wish))
-    && words.every((word) => plain([wish.line, wish.book.title, wish.book.subtitle, wish.book.authors, wish.book.series].filter(Boolean).join(" ")).includes(word));
+    && words.every((word) => plain([wish.line, wish.book.title, wish.book.subtitle, wish.book.authors, wish.book.series, wish.book.journal, wish.book.topics?.join(" ")].filter(Boolean).join(" ")).includes(word));
   const fill = (name, options) => {
     wishForm.elements[name].replaceChildren(...options.map(([value, text]) => make("option", { value }, text)));
     wishForm.elements[name].value = wanted[name] || "";
   };
   const count = (except, test) => wished.filter((wish) => fits(wish, except) && test(wish)).length;
-  fill("source", [["", "Any"], ...Object.entries(WISH_SOURCES).map(([value, name]) => [value, `${name} (${count("source", (wish) => wishSource(wish) === value)})`])]);
+  const used = (names, has) => Object.entries(names).filter(([value]) => value === wanted.source || value === wanted.type || wished.some((wish) => has(wish, value)));
+  const on = (wish, value) => wish.lists.includes(value), is = (wish, value) => wishType(wish) === value;
+  fill("source", [["", `All together (${count("source", () => true)})`], ...used(WISH_SOURCES, on).map(([value, name]) => [value, `${name} (${count("source", (wish) => on(wish, value))})`])]);
+  fill("type", [["", "Any"], ...used(WISH_TYPES, is).map(([value, name]) => [value, `${name} (${count("type", (wish) => is(wish, value))})`])]);
   const spoken = new Map(wished.map((wish) => [wish.book.language || NONE, 0]));
   for (const code of spoken.keys()) spoken.set(code, count("language", (wish) => (wish.book.language || NONE) === code));
   fill("language", [["", "Any"], ...[...spoken].sort((a, b) => b[1] - a[1]).map(([code, n]) => [code, `${languageName(code)} (${n})`])]);
@@ -936,9 +949,15 @@ function showWishes() {
   const some = wished.filter((wish) => fits(wish)).sort((a, b) => urgent[a.state] - urgent[b.state] || (wanted.sort === "readers" ? weighed(b.book) - weighed(a.book) : 0));
   wishFound = some.filter((wish) => wish.state === "found");
   wishAll();
-  $("#wish-count").textContent = wished.length ? `${many(some.length, "book")} shown of ${wished.length.toLocaleString("en")} on the list` : "The list is empty.";
+  $("#wish-count").textContent = wished.length ? `${many(some.length, "title")} shown of ${wished.length.toLocaleString("en")} on the list` : "The list is empty.";
   $("#wish-list").replaceChildren(...some.slice(0, wishShown).map(wishRow));
   $("#wish-more").hidden = some.length <= wishShown;
+  const about = $("#wish-assistant");
+  about.hidden = ["", "manual", "todo", "audible"].includes(wanted.source ?? "") && !assistant.problem && !assistant.running;
+  const again = make("button", { type: "button", id: "assistant-again" }, "Fetch it now");
+  again.addEventListener("click", async () => { again.disabled = true; const answer = await send("assistant-list", {}); if (answer.problem) about.textContent = answer.problem; else await wishes(); });
+  about.replaceChildren(...[assistant.running ? "Fetching the list of your assistant…" : assistant.problem || (assistant.fetched ? `From your assistant, fetched on ${listedDay(assistant.fetched.slice(0, 10))}, and again each day.` : ""),
+    assistant.left_out ? ` ${many(assistant.left_out, "public document")}, such as national guidelines, ${assistant.left_out === 1 ? "is" : "are"} left out.` : "", " ", assistant.on && !assistant.running ? again : ""]);
 }
 async function wishes() {
   if (wishing) return;
@@ -950,10 +969,11 @@ async function wishes() {
       if (!answer.ok) throw new Error(answer.status);
       const now = await answer.json();
       takeWishes(now.books);
+      assistant = now.assistant ?? {};
       showWishes();
       const waiting = wished.filter((wish) => wish.state === "waiting").length;
       $("#wish-step").textContent = now.problem || (waiting ? `Looking up ${many(waiting, "book")}…` : "");
-      if (!now.running) break;
+      if (!now.running && !assistant.running) break;
       await new Promise((ready) => setTimeout(ready, 2000));
     }
   } catch { $("#wish-step").textContent = "This could not be fetched. Check the connection and try again."; }
@@ -961,7 +981,7 @@ async function wishes() {
 }
 $("#add-wishes").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const answer = await send("wish", { text: $("#lines").value });
+  const answer = await send("wish", { text: $("#lines").value, list: event.target.elements.list.value });
   if (answer.problem) return void ($("#wish-step").textContent = answer.problem);
   $("#lines").value = "";
   await wishes();

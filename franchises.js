@@ -95,7 +95,7 @@
       };
       place.replaceChildren(...titled("Books", titles), Completion.show(groups.itemsOf(got.works), { series: got.series, more, open: (id, code) => { const series = groups.series.find(id); return series ? groups.series.link(series, code) : null; } }),
         make("p", { class: "hint" }, "Which books belong to it comes from ", make("a", { href: /^Q\d+$/.test(one.id) ? `https://www.wikidata.org/wiki/${one.id}` : "https://www.wikidata.org", target: "_blank", rel: "noopener noreferrer" }, "Wikidata"),
-          ", and the languages and covers of missing ones from Open Library. Neither is complete, so a book or a translation can exist that is not told of here."));
+          ", and the languages and covers of missing ones from Open Library. Neither is complete, so a book or a translation can exist that is not told of here."), groups.toldBy(got.works));
     }).catch(() => place.replaceChildren(...plainly()));
     return place;
   }

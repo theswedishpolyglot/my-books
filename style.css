@@ -132,6 +132,7 @@ small.look { color: light-dark(#8a4b00, #e5b06a) !important; }
 .choices ul, ul.choices { list-style: none; margin: 6px 0 0; padding: 0 0 0 14px; }
 .choices li { display: flex; gap: 12px; align-items: start; padding: 5px 0; }
 .choices button { white-space: nowrap; }
+#wish-filters select[name=source] { max-width: 100%; width: 270px; }
 #add-wishes .hint { font-size: 14px; max-width: 70ch; }
 #differences > details { border-top: 1px solid var(--line); margin-top: 14px; }
 #differences > details > summary { cursor: pointer; padding: 10px 4px; font: 600 18px/1.3 Georgia, serif; }

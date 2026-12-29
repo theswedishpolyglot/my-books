@@ -50,10 +50,10 @@
   }
   const said = {}, tell = (who, text) => { said[who] = text; note(); };
   const marksOf = (name) => new Marks({ repo: REPO, key: () => key, file: name, changed() { still = null; }, status: (text) => { still = null; tell(name, text); } });
-  const marks = marksOf("marks"), reviews = marksOf("reviews"), requests = marksOf("requests");
+  const marks = marksOf("marks"), reviews = marksOf("reviews"), requests = marksOf("requests"), corrections = marksOf("corrections");
   let still = null;
   function waiting() {
-    const all = join(requests.books, requests.unsaved);
+    const all = { ...join(requests.books, requests.unsaved), ...join(corrections.books, corrections.unsaved) };
     return still ??= Object.entries(all).filter(([about, one]) => one.q && one.qt > (index?.done[about] ?? 0)).map(([, one]) => [one.q.path, one.q.body]);
   }
   const asked = (path, fits) => waiting().filter(([name, body]) => name === path && fits(body)).at(-1)?.[1];
@@ -61,13 +61,24 @@
     "book-wish": (b) => b.key, "book-choice": (b) => `${b.kind}|${b.key ?? b.id}`, "comic-wish": (b) => b.id, "comic-choice": (b) => `${b.what}|${b.id}`,
     follow: (b) => b.id, title: (b) => `${b.id}|${b.key}`, "read-next": (b) => `${b.id}|${b.done ? "done" : "aside"}`, "list-wish": (b) => `${b.list}|${b.key}`,
     "article-wish": (b) => b.id, "article-choice": (b) => b.id, "article-follow": (b) => b.id, "author-choice": (b) => b.id, "journal-choice": (b) => b.id,
-    answer: (b) => b.keys.join("|"), wish: (b) => b.text.toLowerCase(), change: (b) => b.id,
+    publisher: (b) => b.id, subtype: (b) => b.id, answer: (b) => b.keys.join("|"), wish: (b) => b.text.toLowerCase(), change: (b) => b.id,
   };
-  const queue = (about, q) => { requests.change({ [about]: q }, "q"); still = null; };
+  const queue = (about, q, where = requests) => { where.change({ [about]: q }, "q"); still = null; };
+  const SAYS = {
+    publisher: (one, name, houses) => { const said = name === "-" ? null : name; return { publisher: said, publisher_from: "you", house: said && (houses[said] ?? said) }; },
+    subtype: (one, kind) => ({ subtype: kind === "-" ? null : kind, subtype_from: "you" }),
+  };
+  const housesOf = (some) => Object.fromEntries(some.filter((one) => one.house).map((one) => [one.publisher, one.house]));
   async function choose(path, body) {
+    if (path in SAYS) {
+      const some = await load("books.json"), one = some.find((each) => each.id === body.id), said = body.name ?? body.subtype;
+      if (!one) return { problem: AWAY };
+      queue(`${path}|${body.id}`, said == null && one[`${path}_from`] !== "you" ? null : { path, body }, corrections);
+      return said == null ? { [path]: one[path], [`${path}_from`]: one[`${path}_from`] === "you" ? null : one[`${path}_from`], ...(path === "publisher" ? { house: one.house } : {}) } : SAYS[path](one, said, housesOf(some));
+    }
     if (path === "wish") {
       const lines = body.text.split("\n").map((line) => line.trim()).filter(Boolean);
-      for (const text of lines) queue(`wish|${QUEUE.wish({ text })}`, { path, body: { text } });
+      for (const text of lines) queue(`wish|${QUEUE.wish({ text })}`, { path, body: body.list ? { text, list: body.list } : { text } });
       return { added: lines.length, there: 0 };
     }
     if (path === "change") {
@@ -93,8 +104,14 @@
     }
     return known;
   }
-  const lines = () => waiting().filter(([path]) => path === "wish").map(([, body], i) => ({ id: 1e9 + i, line: body.text, state: "waiting", language: "", asin: null, book: {}, options: [] }));
+  const lines = () => waiting().filter(([path]) => path === "wish").map(([, body], i) => ({ id: 1e9 + i, line: body.text, state: "waiting", language: "", asin: null, lists: [body.list || "manual"], book: {}, options: [] }));
   const LATER = {
+    "books.json"(now) {
+      const some = waiting().filter(([path, body]) => path in SAYS && (body.name ?? body.subtype) != null);
+      if (!some.length) return;
+      const by = new Map(now.map((one) => [one.id, one])), houses = housesOf(now);
+      for (const [path, body] of some) if (by.has(body.id)) Object.assign(by.get(body.id), SAYS[path](by.get(body.id), body.name ?? body.subtype, houses));
+    },
     "wishes.json"(now) {
       const gone = new Set(waiting().filter(([path]) => path === "change").map(([, body]) => body.id));
       now.books = [...lines().reverse(), ...now.books.filter((one) => !gone.has(one.id))];
@@ -238,7 +255,7 @@
     const now = options.method === "POST" ? await post(name, JSON.parse(options.body)) : await answer(name, url.searchParams);
     return { ok: true, status: 200, json: async () => now, headers: new Headers({ "Content-Type": "application/json" }) };
   };
-  const WRONG = { 401: "GitHub does not accept this key. It may be mistyped, expired or removed.", 403: "This key cannot open the library. Check that it has access to library-marks." };
+  const WRONG = { 401: "GitHub does not accept this key. It may be mistyped, expired or removed.", 403: "This key cannot open the library. Check that it has access to the right repository." };
   async function newest() {
     const answer = await ask("contents/view.json?ref=phone-view");
     if (!answer.ok) return answer.status;
@@ -266,10 +283,11 @@
     else if (WRONG[now] || !before) return now || "none";
     else index = before;
     if (now === undefined) asking.then((later) => { if (typeof later === "object" && later.made !== index.made) renewed(later); });
-    await Promise.all([pictures(), Promise.race([Promise.all([marks.sync(), reviews.sync(), requests.sync()]), wait(2500)])]);
+    await Promise.all([pictures(), Promise.race([Promise.all([marks.sync(), reviews.sync(), requests.sync(), corrections.sync()]), wait(2500)])]);
     looked = Date.now();
     open();
     note();
+    refused().catch(() => {});
     tidy().then(ahead).catch(() => {});
     navigator.storage?.persist?.().catch(() => {});
     return "";
@@ -279,10 +297,31 @@
     line.replaceChildren("The laptop has sent newer data. ", Object.assign(document.createElement("button"), { type: "button", textContent: "Show it", onclick: () => { take(later); location.reload(); } }));
     line.hidden = false;
   }
+  const ABOUT = { publisher: "Publisher", subtype: "Sub-type", wish: "Wish", change: "Wish", "book-wish": "Wish", "comic-wish": "Wish", "article-wish": "Wish", "list-wish": "Wish", follow: "Follow", "article-follow": "Follow" }, SEEN = "library.refused";
+  async function refused() {
+    const box = $("#phone-refused"), all = { ...requests.books, ...corrections.books }, now = index.refused ?? {};
+    let seen = {};
+    try { seen = JSON.parse(kept(SEEN) ?? "{}"); } catch { /* as if nothing was seen */ }
+    const some = Object.entries(now).filter(([about, one]) => seen[about] !== one.at && !(all[about]?.qt > one.at));
+    box.hidden = !some.length;
+    if (!some.length) return;
+    const titles = new Map((await load("books.json").catch(() => [])).map((one) => [one.id, one.title]));
+    const told = ([about, one]) => {
+      const body = all[about]?.q?.body ?? {}, what = body.text ?? titles.get(body.id) ?? body.key?.split("|").at(-1);
+      return Object.assign(document.createElement("li"), { textContent: `${ABOUT[about.split("|")[0]] ?? "Choice"}${what ? `, ${what}` : ""}: ${one.problem}` });
+    };
+    const list = document.createElement("ul"), ok = Object.assign(document.createElement("button"), { type: "button", textContent: "OK" });
+    list.append(...some.map(told));
+    ok.addEventListener("click", () => {
+      try { localStorage[SEEN] = JSON.stringify(Object.fromEntries(Object.entries(now).map(([about, one]) => [about, one.at]))); } catch { /* the phone may be full */ }
+      box.hidden = true;
+    });
+    box.replaceChildren(Object.assign(document.createElement("p"), { textContent: some.length === 1 ? "The laptop could not do one thing you chose here:" : `The laptop could not do ${some.length} things you chose here:` }), list, ok);
+  }
   let looked = 0;
   async function look() {
     if (document.hidden || !index) return;
-    for (const one of [marks, reviews, requests]) one.sync();
+    for (const one of [marks, reviews, requests, corrections]) one.sync();
     if (Date.now() - looked < 60000) return;
     looked = Date.now();
     const later = await newest();
@@ -313,12 +352,12 @@
     const problem = (what) => {
       setup.hidden = false;
       document.body.classList.add("closed");
-      bad.textContent = WRONG[what] ?? (what === 404 ? "The laptop has not sent the library yet, or this key has no access to library-marks. Open the library on the laptop and look again a while later. Until then, your books to mark are below." : "GitHub cannot be reached. Check the connection and try again.");
+      bad.textContent = WRONG[what] ?? (what === 404 ? "The laptop has not sent the library yet, or this key does not have the access it needs. Open the library on the laptop and look again a while later. Until then, your books to mark are below." : "GitHub cannot be reached. Check the connection and try again.");
     };
     drop.addEventListener("click", () => {
       if (drop.dataset.sure) return void forget();
       drop.dataset.sure = "1";
-      drop.textContent = [marks, reviews, requests].some((one) => one.waiting()) ? "Some choices are not saved yet. Tap again to remove the key anyway" : "Tap again to remove the key";
+      drop.textContent = [marks, reviews, requests, corrections].some((one) => one.waiting()) ? "Some choices are not saved yet. Tap again to remove the key anyway" : "Tap again to remove the key";
     });
     setup.addEventListener("submit", async (event) => {
       event.preventDefault();
