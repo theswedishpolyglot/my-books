@@ -7,6 +7,7 @@ const chaptersGone = (one) => [...one.bundles.flatMap((bundle) => bundle.missing
 const missingOf = (one) => countIn(one.missing) + countIn(chaptersGone(one));
 const spanName = ([first, last]) => (first === last ? String(first) : `${first}–${last}`);
 const spansName = (spans, most = 8) => spans.slice(0, most).map(spanName).join(", ") + (spans.length > most ? " and more" : "");
+const gapsName = (spans, word, most, all = countIn(spans)) => `${many(all, word)} missing${all > countIn(spans) ? ", among them" : ":"} ${countIn(spans) === 1 ? "number" : "numbers"} ${spansName(spans, most)}`;
 const numberName = (item) => spanName([item.number, item.last ?? item.number]);
 const holds = (one) => [one.volumes.length ? many(one.volumes.length, "volume") : null, one.bundles.length ? `${many(one.bundles.length, "volume")} from chapters` : null, one.chapters.length ? many(one.chapters.length, "chapter") : null,
   one.other.length ? `${short(one.other.length)} without a number` : null].filter(Boolean).join(", ");
@@ -42,9 +43,9 @@ function partSpans(one, spans) {
 }
 const READ_AWAY = "Not in your library, but read:";
 function missingLines(one) {
-  const line = (name, spans) => (spans.length ? make("span", { class: "gap" }, `${name} ${spansName(spans)}`) : null);
-  const volumes = volumesOf(one).length > 0, { read, not } = partSpans(one, one.missing);
-  return [line(volumes && (one.chapters.length || one.bundles.length) ? "Missing volumes" : "Missing", not), read.length ? make("span", { class: "facts" }, `${READ_AWAY} ${spansName(read)}`) : null, line(volumes ? "Missing chapters" : "Missing", chaptersGone(one))];
+  const line = (word, spans) => (spans.length ? make("span", { class: "gap" }, gapsName(spans, word)) : null);
+  const { read, not } = partSpans(one, one.missing);
+  return [line("volume", not), read.length ? make("span", { class: "facts" }, `${READ_AWAY} ${spansName(read)}`) : null, line("chapter", chaptersGone(one))];
 }
 function afterLast(one) {
   if (!one.known) return null;

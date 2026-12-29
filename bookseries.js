@@ -20,10 +20,10 @@ window.Groups = {};
   const read = (one) => one.books.filter((book) => [book.id, ...(book.more ?? [])].some((id) => byId.get(id)?.read === "yes")).length;
   const holds = (one) => [one.books.length ? (one.of ? `${one.of - one.missing.length} of ${many(one.of, wordOf())}` : many(one.books.length, wordOf())) : null,
     one.whole ? many(one.whole.length, "collection") : null, read(one) ? `${read(one)} read` : null].filter(Boolean).join(", ");
-  function numbers(some) {
+  function spansOf(some) {
     const spans = [];
     for (const number of some.flatMap((book) => { const [from, to = from] = String(book.number ?? "").split("-").map(Number.parseFloat); return Number.isFinite(from) ? Array.from({ length: Math.max(1, to - from + 1) }, (_, i) => from + i) : []; })) spans.at(-1)?.[1] === number - 1 ? (spans.at(-1)[1] = number) : spans.push([number, number]);
-    return spansName(spans, Infinity);
+    return spans;
   }
   groups.itemsOf = (works) => works.map((work) => {
     const every = work.books.map((each) => ({ ...each, book: byId.get(each.id) })).filter((each) => each.book), some = every.filter(({ book }) => !part || PARTS[part].holds(book)), away = every.filter((each) => !some.includes(each));
@@ -36,13 +36,16 @@ window.Groups = {};
       elsewhere: (code) => (away.some(({ book }) => !code || book.language === code) ? groups.otherwise() : null),
     };
   });
+  const LIBRARIES = { "libris.kb.se": ["Libris"], "nlv.gov.vn": ["the National Library of Vietnam"], "ndlsearch.ndl.go.jp": ["the National Diet Library of Japan", "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"] };
   groups.toldBy = (works) => {
     const from = [...new Set(works.flatMap((work) => Object.values(work.languages).map((one) => one.from)).filter(Boolean))].map((address) => new URL(address)), articles = from.filter(({ hostname }) => hostname.endsWith("wikipedia.org")).sort((a, b) => compare(a.href, b.href));
-    const outside = (href, ...text) => make("a", { href, target: "_blank", rel: "noopener noreferrer" }, ...text), libris = from.length > articles.length;
-    if (!from.length) return "";
+    const outside = (href, ...text) => make("a", { href, target: "_blank", rel: "noopener noreferrer" }, ...text), licensed = ([page, licence, called]) => [page, ...(licence ? [" (", outside(licence, called), ")"] : [])];
+    const places = Object.entries(LIBRARIES).filter(([host]) => from.some(({ hostname }) => hostname === host)).map(([host, [name, ...licence]]) => licensed([outside(`https://${host}`, name), ...licence]));
+    if (articles.length) places.push(licensed(["Wikipedia", "https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"]));
+    if (!places.length) return "";
     const named = articles.flatMap((one, i) => [i ? ", " : "", outside(one.href, decodeURIComponent(one.pathname.replace("/wiki/", "")).replaceAll("_", " ")), ` (${languageName(one.hostname.split(".")[0])})`]);
-    return make("div", { class: "hint" }, "Some editions come from ", ...(libris ? [outside("https://libris.kb.se", "Libris")] : []), ...(libris && articles.length ? [" and "] : []),
-      ...(articles.length ? ["Wikipedia (", outside("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ")"] : []), ".", articles.length ? make("details", {}, make("summary", {}, `The articles at Wikipedia (${articles.length})`), ...named) : "");
+    return make("div", { class: "hint" }, "Some editions come from ", ...places.flatMap((one, i) => [i ? (i === places.length - 1 ? " and " : ", ") : "", ...one]), ".",
+      articles.length ? make("details", {}, make("summary", {}, `The articles at Wikipedia (${articles.length})`), ...named) : "");
   };
   const copyOf = (book, more = {}) => ({ language: book.language ?? "", title: book.title, link: bookLink(book), kind: soundOnly(book) ? "audiobook" : "book", picture: Object.assign((title) => picture(coverOf(book)?.id, title), { covered: Boolean(coverOf(book)) }), ...more });
   function volumesOf(record) {
@@ -92,7 +95,7 @@ window.Groups = {};
     missing: (a, b) => b.sum.missing - a.sum.missing || byName(a, b),
     last: (a, b) => !a.sum.missing - !b.sum.missing || a.sum.missing - b.sum.missing || byName(a, b),
   };
-  const missingLine = (one) => (one.missing.length ? make("span", one.whole ? { class: "facts" } : { class: "gap" }, `${one.whole ? "Not as single books:" : "Missing"} ${numbers(one.missing)}`) : null);
+  const missingLine = (one) => (one.missing.length ? make("span", one.whole ? { class: "facts" } : { class: "gap" }, one.whole ? `Not as single books: ${spansOf(one.missing).length === 1 && countIn(spansOf(one.missing)) === 1 ? "number" : "numbers"} ${spansName(spansOf(one.missing), Infinity)}` : gapsName(spansOf(one.missing), wordOf(), Infinity, one.missing.length)) : null);
   function shares(one, only) {
     if (!one.about) return `${languageName(one.languages[0])} · ${sumOf(one).said}`;
     const some = [...one.languages].map((code) => [code, sumOf(one, code)]).filter(([code, sum]) => sum.have && (!only || code === only)).sort((a, b) => b[1].have - a[1].have || compare(languageName(a[0]), languageName(b[0])));
@@ -102,7 +105,7 @@ window.Groups = {};
   function card({ one, sum, shown }, code) {
     const some = one.books(), first = some.find((book) => coverOf(book) && (!code || book.language === code)) ?? some.find(coverOf) ?? some[0];
     return make("li", {}, make("a", { href: link(one, one.about && code) }, picture(coverOf(first)?.id, shown), make("span", { class: "title" }, shown), make("span", { class: "facts" }, one.authors.join(", ")),
-      make("span", { class: "facts" }, shares(one, code)), sum.missing ? make("span", { class: "gap" }, sum.gone.length ? `Missing ${numbers([...sum.gone].sort((a, b) => Number.parseFloat(a.number) - Number.parseFloat(b.number)))}` : `${sum.missing} missing`) : null));
+      make("span", { class: "facts" }, shares(one, code)), sum.missing ? make("span", { class: "gap" }, sum.gone.length ? gapsName(spansOf([...sum.gone].sort((a, b) => Number.parseFloat(a.number) - Number.parseFloat(b.number))), wordOf(), Infinity, sum.missing) : `${many(sum.missing, wordOf())} missing`) : null));
   }
   groups.series = {
     sorts: { title: "Name", author: "Author", most: "Most books", missing: "Most missing", last: "Fewest missing" },

@@ -303,8 +303,7 @@
     let seen = {};
     try { seen = JSON.parse(kept(SEEN) ?? "{}"); } catch { /* as if nothing was seen */ }
     const some = Object.entries(now).filter(([about, one]) => seen[about] !== one.at && !(all[about]?.qt > one.at));
-    box.hidden = !some.length;
-    if (!some.length) return;
+    if (!some.length) return void (box.hidden = true);
     const titles = new Map((await load("books.json").catch(() => [])).map((one) => [one.id, one.title]));
     const told = ([about, one]) => {
       const body = all[about]?.q?.body ?? {}, what = body.text ?? titles.get(body.id) ?? body.key?.split("|").at(-1);
@@ -317,6 +316,7 @@
       box.hidden = true;
     });
     box.replaceChildren(Object.assign(document.createElement("p"), { textContent: some.length === 1 ? "The laptop could not do one thing you chose here:" : `The laptop could not do ${some.length} things you chose here:` }), list, ok);
+    box.hidden = false;
   }
   let looked = 0;
   async function look() {
