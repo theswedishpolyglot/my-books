@@ -11,7 +11,7 @@
 .phone form.folded > :is(.row, details) { display: none; }
 
 .phone #wish-list > li { grid-template-columns: 30px minmax(0, 1fr); } .phone #wish-list > li > :nth-child(n + 3) { grid-column: 2; }
-.phone .more dl { grid-template-columns: max-content minmax(0, 1fr); }
+.phone .cards .read { white-space: normal; } .phone .more dl { grid-template-columns: max-content minmax(0, 1fr); }
 .phone .belongs input[type=text] { flex: 1 0 100%; width: 100%; }
 
 .phone :is(#restart, #covers, a[href="#import"], #copy, #save, #sheet, #open-list, #voices, .comics-update, button[aria-label^="Reset "], #article-key, #article-ask, #log-update, #log-new, #heard-update, #heard-new, #assistant-again, #comic-origin, label[for=comic-origin], .player, #inside, #my-article-journals > p:has(button), #listen-shelf > .hint:first-child) { display: none !important; }

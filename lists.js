@@ -34,7 +34,7 @@
       make("h2", {}, "Your own lists"), own.length ? make("ul", { class: "cards" }, ...own.map(card)) : make("p", { class: "hint" }, "You have no lists of your own yet. They can hold books, audiobooks and comics, also ones you do not have."),
       make("details", {}, make("summary", {}, "Make a list of your own"), maker((id) => { location.hash = link({ list: `own-${id}` }); })),
       ...[...groups].flatMap(([name, some]) => [make("h2", {}, name), make("ul", { class: "cards" }, ...some.map(card))]),
-      make("p", { class: "hint" }, "A book counts as yours or as read in any language, as far as the titles of its translations are known. They come from ", outside("https://www.wikidata.org", "Wikidata"), ". The winners were put together in December 2026."));
+      make("p", { class: "hint" }, "A book counts as yours or as read in any language, as far as the titles of its translations are known. They come from ", outside("https://www.wikidata.org", "Wikidata"), ". The top lists and the winners were put together in December 2026."));
   }
   const SHOW = {
     "": ["Everything", () => true], have: ["What I have", (one) => one.have], missing: ["Not in my library", (one) => !one.have], waiting: ["In my library, not read", (one) => one.have && !one.read],
@@ -77,18 +77,18 @@
   }
   function tile(item) {
     const book = (item.books ?? []).map((id) => byId.get(id)).find(Boolean), covered = (item.books ?? []).map((id) => byId.get(id)).find((one) => one && coverOf(one)), own = opened.sort === "own";
-    const href = item.kind === "author" ? (item.author ? window.Groups.link({ author: item.author }) : null) : item.kind === "comic" ? (item.have ? "#comics?" + new URLSearchParams({ series: item.series }) : null) : book ? bookLink(book) : null;
+    const href = item.kind === "series" ? (item.set ? window.Groups.link({ series: item.set }) : book ? bookLink(book) : null) : item.kind === "author" ? (item.author ? window.Groups.link({ author: item.author }) : null) : item.kind === "comic" ? (item.have ? "#comics?" + new URLSearchParams({ series: item.series }) : null) : book ? bookLink(book) : null;
     const face = item.have ? picture(item.file ?? (covered && coverOf(covered).id), nameOf(item)) : item.cover ? coverFrom(item) : make("span", { class: "cover" }, item.read ? "Not in your library" : "Missing");
     const languages = item.kind === "book" ? [...new Set((item.books ?? []).map((id) => byId.get(id)?.language).filter(Boolean))] : [];
-    const facts = [item.kind !== "author" && item.authors.length ? item.authors.join(", ") : null, opened.sort === "ranking" ? `Number ${item.place} · ★ ${item.rating.toFixed(2)} (${item.raters.toLocaleString("en")})` : item.note ?? item.year,
+    const facts = [item.kind !== "author" && item.authors.length ? item.authors.join(", ") : null, opened.sort === "ranking" ? `Number ${item.place} · ★ ${item.rating.toFixed(2)} (${item.raters.toLocaleString("en")})` : [opened.sort === "top" ? `Number ${item.place}` : null, item.note ?? item.year].filter(Boolean).join(" · "),
       item.kind === "comic" && item.have ? (item.volumes ? `You have ${item.volumes}${item.total && item.total >= item.volumes ? ` of ${item.total}` : ""} volumes` : `You have ${many(item.chapters, "chapter")}`) : null,
-      item.kind === "author" && item.have ? `${many(item.books.length, "book")} in your library` : null,
+      ["author", "series"].includes(item.kind) && item.have ? `${many(item.books.length, "book")} in your library` : null,
       languages.length ? `In ${languages.slice(0, 3).map(languageName).join(", ")}${languages.length > 3 ? ` and ${languages.length - 3} more` : ""}` : null, item.within ? `Within ${item.within}` : null, item.kind === "book" && book && soundOnly(book) ? "Audiobook" : null,
       item.also.length ? `${opened.sort === "prize" ? "Also " : ""}${item.also.join(", ")}` : null];
-    const read = !item.read ? null : item.kind === "comic" ? (item.read_volumes ? `✓ Read ${many(item.read_volumes, "volume")}` : "✓ Read") : item.kind === "author" ? `✓ ${many(item.read_books, "book")} read` : `✓ Read${item.read_in?.length ? ` in ${item.read_in.map(languageName).join(", ")}` : ""}`;
+    const read = !item.read ? null : item.kind === "comic" ? (item.read_volumes ? `✓ Read ${many(item.read_volumes, "volume")}` : "✓ Read") : ["author", "series"].includes(item.kind) ? `✓ ${many(item.read_books, "book")} read` : `✓ Read${item.read_in?.length ? ` in ${item.read_in.map(languageName).join(", ")}` : ""}`;
     const inside = [face, make("span", { class: "title" }, nameOf(item)), ...facts.filter(Boolean).map((text) => make("span", { class: "facts" }, String(text))), read ? make("span", { class: "read" }, read) : null];
     return make("li", item.have ? {} : { class: "empty" }, href ? make("a", { href }, ...inside) : make("div", {}, ...inside),
-      !item.have && item.kind !== "author" ? wishButton(item) : null, item.others ? sameButton(item) : null, item.same ? small("Not the same book", () => sent("list-same", { list: opened.id, key: item.key, same: null })) : null,
+      !item.have && !["author", "series"].includes(item.kind) ? wishButton(item) : null, item.others ? sameButton(item) : null, item.same ? small("Not the same book", () => sent("list-same", { list: opened.id, key: item.key, same: null })) : null,
       own ? small("Take out", () => sent("list", { do: "out", list: opened.id, key: item.key })) : null);
   }
   function draw(query) {
@@ -177,7 +177,7 @@
     if (!again) shownTiles = STEP;
     opened = one;
     const have = one.items.filter((item) => item.have).length, read = one.items.filter((item) => item.read).length, n = one.items.length;
-    const authors = one.items[0]?.kind === "author", what = authors ? "author" : "title";
+    const authors = one.items[0]?.kind === "author", some = one.items[0]?.kind === "series", what = authors ? "author" : some ? "series" : "title";
     const form = make("form", { class: "row" }, ...[["show", "Show", SHOW], ["sort", "Sort by", SORTS]].map(([name, text, options]) => make("label", {}, `${text} `, make("select", { name }, ...Object.entries(options)
       .map(([value, [each, test]]) => make("option", { value }, name === "show" ? `${each} (${one.items.filter(test).length})` : value === "" && one.sort === "prize" ? "Newest prize first" : value === "turned" ? (one.sort === "prize" ? "Oldest prize first" : "Last ones first") : each))))));
     for (const field of form.elements) field.value = query[field.name] ?? "";
@@ -192,7 +192,7 @@
     if (!again || !kept) kept = one.sort === "own" ? [finder(one), changer(one)] : null;
     const more = button("Show more", () => { shownTiles += STEP; draw(Object.fromEntries(new FormData(form))); }, { id: "list-more", hidden: "" });
     root.replaceChildren(...[make("p", {}, make("a", { href: "#lists" }, "← All lists")), make("h2", {}, one.name),
-      make("p", { class: "facts" }, n ? `${many(n, what)}. You have ${authors ? "books by " : ""}${have} of them and have read ${authors ? "something by " : ""}${read}.` : "Nothing in it yet."),
+      make("p", { class: "facts" }, n ? `${what === "series" ? `${n} series` : many(n, what)}. You have ${authors ? "books by " : some ? "books of " : ""}${have} of them and have read ${authors ? "something by " : some ? "something of " : ""}${read}.` : "Nothing in it yet."),
       n ? make("progress", { max: n, value: read, "aria-label": "How much of it you have read" }) : null, one.about ? make("p", { class: "hint" }, one.about) : null, one.sort === "ranking" ? ranking(one) : null,
       make("p", { id: "list-said", role: "status" }), ...(kept ?? []), n ? form : null, make("p", { id: "list-count", class: "hint", role: "status" }), make("ul", { id: "list-tiles", class: "cards small" }), more].filter(Boolean));
     draw(Object.fromEntries(new FormData(form)));
