@@ -11,7 +11,7 @@
   Spoken.ready = () => Boolean(now);
   Spoken.fits = (book, wanted) => {
     if (!now || !PARTS.books.holds(book) || soundOnly(book)) return false;
-    const there = has(book) || (of.get(book.id) ?? []).some((one) => inMine(one, book) && one.have.length), exists = there || (of.get(book.id) ?? []).some((one) => inMine(one, book));
+    const there = (has(book) && !now.plays?.includes(book.id)) || (of.get(book.id) ?? []).some((one) => inMine(one, book) && one.have.length), exists = there || (of.get(book.id) ?? []).some((one) => inMine(one, book));
     return { exists, have: there, none: !exists }[wanted];
   };
   Spoken.load = () => asking ??= (async () => {
