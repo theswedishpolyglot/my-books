@@ -8,41 +8,42 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My library">
 <title>My library</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23326b57' d='M2 2h3v12H2zM6 4h3v10H6zM10 3l3-1 3 11-3 1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=dda3d744">
-<link rel="stylesheet" href="shell.css?v=dda3d744">
-<script src="marks.js?v=dda3d744"></script>
-<script src="shell.js?v=dda3d744"></script>
-<script src="many.js?v=dda3d744" defer></script>
-<script src="menu.js?v=dda3d744" defer></script>
-<script src="app.js?v=dda3d744" defer></script>
-<script src="log.js?v=dda3d744" defer></script>
-<script src="comics.js?v=dda3d744" defer></script>
-<script src="completion.js?v=dda3d744" defer></script>
-<script src="comicviews.js?v=dda3d744" defer></script>
-<script src="comictitles.js?v=dda3d744" defer></script>
-<script src="comicseries.js?v=dda3d744" defer></script>
-<script src="discover.js?v=dda3d744" defer></script>
-<script src="myarticles.js?v=dda3d744" defer></script>
-<script src="articles.js?v=dda3d744" defer></script>
-<script src="bookdiscover.js?v=dda3d744" defer></script>
-<script src="audiodiscover.js?v=dda3d744" defer></script>
-<script src="pages.js?v=dda3d744" defer></script>
-<script src="places.js?v=dda3d744" defer></script>
-<script src="audiobooks.js?v=dda3d744" defer></script>
-<script src="listen.js?v=dda3d744" defer></script>
-<script src="voices.js?v=dda3d744" defer></script>
-<script src="phone.js?v=dda3d744" defer></script>
-<script src="review.js?v=dda3d744" defer></script>
-<script src="reviewing.js?v=dda3d744" defer></script>
-<script src="bookseries.js?v=dda3d744" defer></script>
-<script src="authors.js?v=dda3d744" defer></script>
-<script src="franchises.js?v=dda3d744" defer></script>
-<script src="publishers.js?v=dda3d744" defer></script>
-<script src="narrators.js?v=dda3d744" defer></script>
-<script src="readnext.js?v=dda3d744" defer></script>
-<script src="lists.js?v=dda3d744" defer></script>
-<script src="reading.js?v=dda3d744" defer></script>
-<script src="restart.js?v=dda3d744" defer></script>
+<link rel="stylesheet" href="style.css?v=6b12fea4">
+<link rel="stylesheet" href="shell.css?v=6b12fea4">
+<script src="marks.js?v=6b12fea4"></script>
+<script src="shell.js?v=6b12fea4"></script>
+<script src="many.js?v=6b12fea4" defer></script>
+<script src="menu.js?v=6b12fea4" defer></script>
+<script src="app.js?v=6b12fea4" defer></script>
+<script src="log.js?v=6b12fea4" defer></script>
+<script src="comics.js?v=6b12fea4" defer></script>
+<script src="completion.js?v=6b12fea4" defer></script>
+<script src="comicviews.js?v=6b12fea4" defer></script>
+<script src="comictitles.js?v=6b12fea4" defer></script>
+<script src="comicseries.js?v=6b12fea4" defer></script>
+<script src="discover.js?v=6b12fea4" defer></script>
+<script src="myarticles.js?v=6b12fea4" defer></script>
+<script src="articles.js?v=6b12fea4" defer></script>
+<script src="bookdiscover.js?v=6b12fea4" defer></script>
+<script src="audiodiscover.js?v=6b12fea4" defer></script>
+<script src="bookaudio.js?v=6b12fea4" defer></script>
+<script src="pages.js?v=6b12fea4" defer></script>
+<script src="places.js?v=6b12fea4" defer></script>
+<script src="audiobooks.js?v=6b12fea4" defer></script>
+<script src="listen.js?v=6b12fea4" defer></script>
+<script src="voices.js?v=6b12fea4" defer></script>
+<script src="phone.js?v=6b12fea4" defer></script>
+<script src="review.js?v=6b12fea4" defer></script>
+<script src="reviewing.js?v=6b12fea4" defer></script>
+<script src="bookseries.js?v=6b12fea4" defer></script>
+<script src="authors.js?v=6b12fea4" defer></script>
+<script src="franchises.js?v=6b12fea4" defer></script>
+<script src="publishers.js?v=6b12fea4" defer></script>
+<script src="narrators.js?v=6b12fea4" defer></script>
+<script src="readnext.js?v=6b12fea4" defer></script>
+<script src="lists.js?v=6b12fea4" defer></script>
+<script src="reading.js?v=6b12fea4" defer></script>
+<script src="restart.js?v=6b12fea4" defer></script>
 </head>
 <body>
 <header>
@@ -85,6 +86,7 @@
         <div class="field"><span>Sub-type</span><details class="many" data-name="subtype"><summary aria-label="Sub-type"></summary><div></div></details></div>
         <label>Source <select name="source"></select></label>
         <label>Format <select name="format"></select></label>
+        <label id="spoken-choice">Audiobook, same language <select name="spoken"></select></label>
         <label>Sort by <select name="sort">
           <option value="title">Title</option><option value="author">Author</option><option value="year">Newest</option>
           <option value="read_on">Last read</option><option value="readers">Readers' rating</option><option value="amazon">Amazon's rating</option><option value="rating">My rating</option><option value="words">Shortest</option>
@@ -300,6 +302,31 @@
     <button type="button" id="heard-more" hidden>Show more</button>
     <p class="hint">Everything here is from your own wishlist at Audible, so it grows with it: add what looks interesting there, then load the list again.
       Ratings are those of Audible's listeners. The comparison with what you have read is made on the laptop. "Search at Audible" tells Audible the name when you press it.</p>
+  </section>
+
+  <section id="book-audio" hidden>
+    <p class="hint" id="spoken-from" role="status"></p>
+    <form id="spoken-filters">
+      <input type="hidden" name="of">
+      <input type="search" name="q" placeholder="Title, author or narrator" aria-label="Find an audiobook of your books" autocomplete="off">
+      <div class="row">
+        <div class="field"><span>Language</span><details class="many" data-name="l"><summary aria-label="Language"></summary><div></div></details></div>
+        <label>Compared with my book <select name="near"></select></label>
+        <label>Fiction <select name="fiction"><option value="">Either</option><option value="fiction">Fiction</option><option value="non-fiction">Non-fiction</option></select></label>
+        <label>Genre <select name="genre"></select></label>
+        <label>Show <select name="show"></select></label>
+        <label>Sort by <select name="sort"></select></label>
+        <button type="reset">Clear</button>
+      </div>
+    </form>
+    <p id="spoken-of"></p>
+    <div class="found"><p id="spoken-count" role="status"></p></div>
+    <p id="spoken-problem" role="status"></p>
+    <ul id="spoken-list" class="finds"></ul>
+    <button type="button" id="spoken-more" hidden>Show more</button>
+    <p class="hint">Audiobooks of the books in your library, one entry for each language, from <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a>,
+      <a href="https://libris.kb.se" target="_blank" rel="noopener noreferrer">Libris</a> and <a href="https://hardcover.app" target="_blank" rel="noopener noreferrer">Hardcover</a>. The lists have gaps, mostly outside English and Swedish, and some of
+      these audiobooks are old and not sold any more. Recordings for people with a print disability are left out. "Search at Audible" tells Audible the title and author when you press it.</p>
   </section>
 
   <section id="articles" hidden>

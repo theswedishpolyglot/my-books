@@ -26,7 +26,7 @@
     show();
     let answer;
     if (what) answer = await send("phone", { what, books: books.map((book) => book.id) });
-    else try { answer = await (await fetch("phone.json")).json(); } catch { answer = { problem: "This could not be fetched. Check the connection and try again." }; }
+    else try { answer = await (await fetch("phone.json")).json(); } catch { answer = { problem: "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it." }; }
     state = { ...state, ...answer };
     looking = false;
     show();

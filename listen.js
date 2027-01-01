@@ -39,7 +39,7 @@ function directPlayer(id, first) {
   const know = (i) => {
     if (!made.has(i)) {
       if (made.size > 40) made.delete(made.keys().next().value);
-      made.set(i, fetch(`sentence.json?${address(i)}`).then((answer) => answer.json(), () => ({ problem: "This could not be fetched. Check the connection and try again." })));
+      made.set(i, fetch(`sentence.json?${address(i)}`).then((answer) => answer.json(), () => ({ problem: "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it." })));
     }
     return made.get(i);
   };
@@ -139,7 +139,7 @@ window.openListening = async () => {
   if (id) $("#listen-problem").textContent = "Opening…";
   const answered = await audiobooks();
   if (wantedNow() !== id || $("#listen").hidden) return;
-  if (!answered) return void ($("#listen-problem").textContent = "This could not be fetched. Check the connection and try again.");
+  if (!answered) return void ($("#listen-problem").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.");
   !id ? list() : id.startsWith("book ") ? openDirect(id) : openBook(id);
 };
 function list() {

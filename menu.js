@@ -17,7 +17,7 @@ window.Menu = {};
     audiobooks: {
       browse: [["#listen", "Titles"], ["#series?in=audiobooks", "Series"], ["#franchises?in=audiobooks", "Franchises"], ["#authors?in=audiobooks", "Authors"], ["#publishers?in=audiobooks", "Publishers"], ["#narrators?in=audiobooks", "Narrators"], ["#translators?in=audiobooks", "Translators"], ["#audible", "Compared with your sheet"]],
       read: [["#reads?in=audiobooks", "Now"], ["#reads?in=audiobooks&view=next", "Listen next"], ["#reads?in=audiobooks&view=titles", "Titles"], ["#reads?in=audiobooks&view=series", "Series"], ["#reads?in=audiobooks&view=franchises", "Franchises"], ["#reads?in=audiobooks&view=authors", "Authors"], ["#reads?in=audiobooks&view=narrators", "Narrators"]],
-      discover: [["#audio-discover", "Titles"], ["#audio-discover?view=series", "Series"], ["#audio-discover?view=franchises", "Franchises"], ["#audio-discover?view=authors", "Authors"], ["#audio-discover?view=narrators", "Narrators"], ["#audio-discover?view=translators", "Translators"], ["#discover?in=audiobooks", "Books that are also audiobooks"]],
+      discover: [["#audio-discover", "Titles"], ["#book-audio", "Of my books"], ["#audio-discover?view=series", "Series"], ["#audio-discover?view=franchises", "Franchises"], ["#audio-discover?view=authors", "Authors"], ["#audio-discover?view=narrators", "Narrators"], ["#audio-discover?view=translators", "Translators"], ["#discover?in=audiobooks", "Books that are also audiobooks"]],
     },
     articles: {
       browse: [["#articles", "Titles"], ["#articles?view=authors", "Authors"], ["#articles?view=journals", "Journals"]],
@@ -35,6 +35,7 @@ window.Menu = {};
     const viewed = view ? `#${page}?view=${view}` : `#${page}`, within = query.get("in");
     if (page === "comics") return { tab: "comics", side: COMIC_FINDS.includes(view) ? "discover" : "browse", view: viewed, list: !has("series", "of") };
     if (page === "discover") return within === "audiobooks" ? { tab: "audiobooks", side: "discover", view: "#discover?in=audiobooks", list: true } : { tab: "books", side: "discover", view: viewed, list: true };
+    if (page === "book-audio") return { tab: "audiobooks", side: "discover", view: "#book-audio", list: true };
     if (page === "audio-discover") return { tab: "audiobooks", side: "discover", view: viewed, list: true };
     if (page === "reads") return { tab: TABS[within]?.read ? within : "books", side: "read", view: `#reads?in=${within}${view ? `&view=${view}` : ""}`, list: true };
     if (page === "articles" && has("read")) {
@@ -71,7 +72,7 @@ window.Menu = {};
   function withFilters(to, tab) {
     const [page, more] = to.slice(1).split("?"), query = new URLSearchParams(placeOf(location.hash || "#search").list ? location.hash.split("?")[1] : "");
     const words = query.get(page === "inside" ? "text" : "q")?.trim() || query.get(page === "inside" ? "q" : "text")?.trim();
-    for (const name of ["q", "text", "sort", "in", "view", "role", "kind", "heard"]) query.delete(name);
+    for (const name of ["q", "text", "sort", "in", "view", "role", "kind", "heard", ...(tab === "audiobooks" ? ["spoken"] : [])]) query.delete(name);
     if (tab !== "comics") query.delete("show");
     if (words) query.set(page === "inside" ? "text" : "q", page === "inside" ? words : words.replace(/["*]/g, ""));
     for (const [name, value] of new URLSearchParams(more)) query.set(name, value);

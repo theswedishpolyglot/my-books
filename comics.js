@@ -258,7 +258,7 @@ async function comics(query, stay = false) {
   try {
     await window.placeKept;
     [places] = await Promise.all([fetch("comic-places.json").then((answer) => answer.json()), loadSeries()]);
-  } catch { return void ($("#comic-count").textContent = "This could not be fetched. Check the connection and try again."); }
+  } catch { return void ($("#comic-count").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."); }
   if (!window.Lists) await new Promise((done) => document.addEventListener("DOMContentLoaded", done, { once: true }));
   if ($("#comics").hidden || (location.hash.split("?")[1] ?? "") !== query) return;
   const wanted = Object.fromEntries(new URLSearchParams(query)), same = wanted.series ? series.filter((one) => keyOf(one) === wanted.series.split("|")[0]) : [];

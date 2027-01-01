@@ -1,6 +1,6 @@
 "use strict";
 {
-  const form = $("#my-article-filters"), fields = form.elements, GONE = "This could not be fetched. Check the connection and try again.";
+  const form = $("#my-article-filters"), fields = form.elements, GONE = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
   const VIEWS = { "": "article", authors: "author", journals: "journal" };
   const count = (n) => `${n.toLocaleString("en")} article${n === 1 ? "" : "s"}`;
   const last = (name) => name.split(" ").at(-1);

@@ -238,7 +238,7 @@ window.Reads = {};
     history.replaceState(null, "", address({ view, ...query }));
     $("#back").href = location.hash;
   }
-  const GONE = "This could not be fetched. Check the connection and try again.";
+  const GONE = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
   async function loadLog() {
     if (documents.length) return;
     const now = await get("log.json");

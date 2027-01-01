@@ -66,6 +66,7 @@ function matches(book, wanted, except) {
   return (!wanted.in || PARTS[wanted.in].holds(book)) && FILTERS.every((field) => field === except || fitsChoice(wanted, field, valueOf(book, field)))
     && (except === "format" || !wanted.format || kinds(book).has(wanted.format))
     && (except === "source" || !wanted.source || from(book, wanted.source))
+    && (!wanted.spoken || window.Spoken.fits(book, wanted.spoken))
     && (!wanted.read || (book.read === "yes") === (wanted.read === "yes"))
     && wanted.words.every((word) => book.text.includes(word));
 }
@@ -172,7 +173,7 @@ function details(book, inside) {
   const aloud = readable(book) ? make("p", {}, make("a", { href: `#listen?book=${readable(book).id}` }, "Read aloud")) : null;
   const series = book.series ? make("p", {}, make("a", { href: "#series?" + new URLSearchParams({ q: book.series }) }, `Series: ${book.series}`), book.number ? `, number ${book.number}` : "") : null;
   const toList = book.files.length + book.audio.length && ["book", "audiobook"].includes(book.type) ? make("p", {}, window.Lists.ofBook(book)) : null;
-  return make("div", { class: "more" }, series, aloud, list, files, toList);
+  return make("div", { class: "more" }, series, aloud, list, files, window.Spoken.ofBook(book), toList);
 }
 const SUBTYPES = ["Novel", "Novella", "Novelette", "Short Story", "Textbook", "Manual", "Reference Book", "Collected Works"];
 const SUBTYPE_FROM = { you: "chosen by you", sheet: "from your reading sheet", likely: "told from the title and other details", unsure: "unsure" };
@@ -242,7 +243,7 @@ async function send(address, what) {
   try {
     const answer = await fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(what) });
     return answer.ok ? await answer.json() : { problem: "That did not work. Is this the newest version of the library program?" };
-  } catch { return { problem: "This could not be fetched. Check the connection and try again." }; }
+  } catch { return { problem: "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it." }; }
 }
 const bytes = (size) => (size >= 1e9 ? `${(size / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(size / 1e6))} MB`);
 const many = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
@@ -292,7 +293,7 @@ async function follow() {
       if (!now.running) return;
       await new Promise((ready) => setTimeout(ready, 700));
     }
-  } catch { $("#copied").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#copied").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { following = false; }
 }
 $("#copy").addEventListener("input", (event) => {
@@ -561,8 +562,8 @@ function breakdown() {
 }
 function route() {
   const [page, query] = location.hash.slice(1).split("?");
-  const current = ["inside", "books", ...GROUP_VIEWS, "group", "reads", "lists", "discover", "audio-discover", "comics", "articles", "article-discover", "review", "breakdown", "log", "listen", "book", "pages", "selection", "wishes", "audible", "import"].includes(page) ? page : "search";
-  for (const name of ["search", "inside", "group", "reads", "lists", "discover", "audio-discover", "comics", "articles", "article-discover", "review", "breakdown", "log", "listen", "book", "pages", "selection", "wishes", "audible", "import"]) $("#" + name).hidden = name !== (current === "books" || GROUP_VIEWS.includes(current) ? "search" : current);
+  const current = ["inside", "books", ...GROUP_VIEWS, "group", "reads", "lists", "discover", "audio-discover", "book-audio", "comics", "articles", "article-discover", "review", "breakdown", "log", "listen", "book", "pages", "selection", "wishes", "audible", "import"].includes(page) ? page : "search";
+  for (const name of ["search", "inside", "group", "reads", "lists", "discover", "audio-discover", "book-audio", "comics", "articles", "article-discover", "review", "breakdown", "log", "listen", "book", "pages", "selection", "wishes", "audible", "import"]) $("#" + name).hidden = name !== (current === "books" || GROUP_VIEWS.includes(current) ? "search" : current);
   const asked = new URLSearchParams(query), wherever = [...GROUP_VIEWS, "group", "reads"].includes(current);
   part = current === "books" ? "books" : ["listen", "audible"].includes(current) ? "audiobooks" : wherever && PARTS[asked.get("in")] ? asked.get("in") : "";
   document.body.classList.toggle("wide", ["book", "log"].includes(current) || current === "listen" && (asked.has("id") || asked.has("book")));
@@ -580,6 +581,7 @@ function route() {
   if (current === "lists") return window.openLists?.(query ?? "");
   if (current === "discover") return window.openBookDiscover?.(query ?? "");
   if (current === "audio-discover") return window.openAudioDiscover?.(query ?? "");
+  if (current === "book-audio") return window.openBookAudio?.(query ?? "");
   if (current === "articles") return window.openMyArticles?.(query ?? "");
   if (current === "article-discover") return window.openArticles?.(query ?? "");
   if (current === "review") return window.openReview?.();
@@ -598,6 +600,8 @@ function route() {
   $("#back").href = location.hash || "#search";
   const wanted = asked, shownView = current === "books" ? "search" : current;
   part ? wanted.set("in", part) : wanted.delete("in");
+  $("#spoken-choice").hidden = part === "audiobooks";
+  if (part === "audiobooks") wanted.delete("spoken");
   form.elements.type.parentElement.hidden = Boolean(part);
   if (part) wanted.delete("type");
   if (view !== shownView) {
@@ -608,7 +612,13 @@ function route() {
   if (view !== "search") return window.Groups.load(view).then(async (ready) => ready && (part !== "audiobooks" || await window.loadMade?.(), true)).then((ready) => { if (ready && view === current && (wanted.get("in") ?? "") === part && !$("#search").hidden) filterBy(wanted); });
   filterBy(wanted);
 }
-function filterBy(wanted) {
+async function filterBy(wanted) {
+  if (wanted.get("spoken") && !window.Spoken.ready()) {
+    const before = location.hash;
+    $("#count").textContent = "Comparing your books with the lists of audiobooks…";
+    if (!await window.Spoken.load()) wanted.delete("spoken");
+    if (location.hash !== before) return;
+  }
   fromAddress(form, wanted);
   for (const field of form.elements) {
     if (!field.name || field.type === "checkbox") continue;
@@ -670,7 +680,7 @@ async function showFile(book) {
   }
   let answer;
   try { answer = await (await fetch(`contents.json?id=${id}`)).json(); }
-  catch { answer = { problem: "This could not be fetched. Check the connection and try again." }; }
+  catch { answer = { problem: "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it." }; }
   if ($("#view").value !== `file ${id}` || $("#book").hidden) return;
   $("#problem").textContent = answer.problem;
   if (answer.problem) return;
@@ -810,7 +820,7 @@ async function arrivals() {
       return group;
     }));
     if (add) countArrivals();
-  } catch { $("#step").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#step").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { watching = false; }
 }
 $("#choose-new").addEventListener("click", async () => {
@@ -976,7 +986,7 @@ async function wishes() {
       if (!now.running && !assistant.running) break;
       await new Promise((ready) => setTimeout(ready, 2000));
     }
-  } catch { $("#wish-step").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#wish-step").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { wishing = false; }
 }
 $("#add-wishes").addEventListener("submit", async (event) => {
@@ -1050,7 +1060,7 @@ async function differences() {
       group.open = true;
       return group;
     }));
-  } catch { $("#audible-count").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#audible-count").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
 }
 let coverProblem = "", drawing = false;
 async function takeCovers() {
@@ -1072,7 +1082,7 @@ async function followCovers() {
     while (await takeCovers()) await new Promise((ready) => setTimeout(ready, 3000));
     if (!$("#search").hidden && view === "search") $("#results").replaceChildren(...found.slice(0, shown).map(row));
     document.dispatchEvent(new Event("covers"));
-  } catch { $("#cover-step").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#cover-step").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { drawing = false; }
 }
 $("#cover-start").addEventListener("click", async () => {
@@ -1085,7 +1095,11 @@ $("#next").addEventListener("click", () => turnTo(opened.at + 1, 0, true));
 $("#smaller").addEventListener("click", () => { textSize = Math.max(12, textSize - 2); resize(); });
 $("#larger").addEventListener("click", () => { textSize = Math.min(34, textSize + 2); resize(); });
 form.addEventListener("submit", (event) => event.preventDefault());
-form.addEventListener("input", (event) => {
+form.addEventListener("input", async (event) => {
+  if (event.target.name === "spoken" && event.target.value && !window.Spoken.ready()) {
+    $("#count").textContent = "Comparing your books with the lists of audiobooks…";
+    if (!await window.Spoken.load()) event.target.value = "";
+  }
   if (["language", "fiction", "genre"].includes(event.target.name)) dropEmpty(event.target.name);
   shown = STEP;
   search();

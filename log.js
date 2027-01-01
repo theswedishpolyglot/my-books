@@ -346,7 +346,7 @@ async function followLog() {
       if (!now.matching && !now.looking) return;
       await new Promise((ready) => setTimeout(ready, now.matching ? 2000 : 15000));
     }
-  } catch { $("#log-step").textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { $("#log-step").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { logBusy = false; }
 }
 function readingLog(query) {

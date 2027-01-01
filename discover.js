@@ -29,7 +29,7 @@ async function followUpdate() {
       }
       await new Promise((ready) => setTimeout(ready, 1500));
     }
-  } catch { for (const line of document.querySelectorAll(".comics-step")) line.textContent = "This could not be fetched. Check the connection and try again."; }
+  } catch { for (const line of document.querySelectorAll(".comics-step")) line.textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."; }
   finally { updating = false; }
 }
 async function updateComics() {
@@ -200,7 +200,7 @@ async function findComics(more = false) {
     const answer = await fetch("discover.json?" + wanted);
     if (!answer.ok) throw new Error(answer.status);
     now = await answer.json();
-  } catch { return void ($("#find-count").textContent = "This could not be fetched. Check the connection and try again."); }
+  } catch { return void ($("#find-count").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."); }
   if (asked !== findAsked) return;
   const kind = FIND_GROUPS[findView];
   const ready = comicsState($("#comic-discover"), now);
@@ -274,7 +274,7 @@ async function openDiscover(query) {
   }
   newForm.elements.whose.value = wanted.get("whose") === "all" ? "all" : "";
   if (!newOnes) $("#new-lists").replaceChildren(make("p", { class: "hint" }, "Comparing your comics…"));
-  try { await loadNew(); } catch { return void $("#new-lists").replaceChildren(make("p", {}, "This could not be fetched. Check the connection and try again.")); }
+  try { await loadNew(); } catch { return void $("#new-lists").replaceChildren(make("p", {}, "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.")); }
   const ready = comicsState($("#comic-new"), newOnes);
   newForm.hidden = $("#new-hint").hidden = !ready;
   if (ready) showNew(); else $("#new-lists").replaceChildren();

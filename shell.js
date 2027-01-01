@@ -133,6 +133,7 @@
       const done = waiting().filter(([path, body]) => path === "answer" && body.answer !== null).flatMap(([, body]) => body.keys);
       now.differences = now.differences.filter((one) => !done.some((each) => each.startsWith(`${one.asin} `)));
     },
+    "book-audio.json"(now) { for (const one of now.editions ?? []) one.hidden = asked("book-choice", (body) => body.kind === "audio-books" && body.id === one.id)?.on ?? one.hidden; },
     "audio-discover.json"(now) {
       for (const [path, body] of waiting()) if (path === "book-choice" && body.kind.startsWith("audio-")) {
         const kind = body.kind.slice(6), one = kind === "titles" ? now.titles?.find((each) => each.asin === body.id) : now.groups?.[kind]?.[body.id];

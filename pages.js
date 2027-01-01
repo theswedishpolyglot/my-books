@@ -2,7 +2,7 @@
 (() => {
 const box = $("#pages"), view = $("#pages-view"), slider = $("#pages-place"), modes = $("#pages-mode"), ways = $("#pages-way"), fits = $("#pages-fit");
 const NEAR = 8;
-const SILENT = "This could not be fetched. Check the connection and try again.";
+const SILENT = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
 let comic = null;
 let turning = 0, wide = Number(localStorage.getItem("comic width")) || 50, seen = null, waiting = 0, aim = null;
 const recall = (name) => { try { return JSON.parse(localStorage.getItem(name)) ?? {}; } catch { return {}; } };

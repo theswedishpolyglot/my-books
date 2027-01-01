@@ -1,7 +1,7 @@
 "use strict";
 {
   const form = $("#books-filters"), fields = form.elements, WISH = "Add to wishlist", WISHED = "✓ On your wishlist";
-  const GONE = "This could not be fetched. Check the connection and try again.";
+  const GONE = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
   const SHOW = {
     "": [["", "New to me"], ["wished", "On my wishlist"], ["hidden", "Not for me"]],
     series: [["", "Series I have not begun"], ["begun", "Series to go on with"], ["hidden", "Not for me"]],

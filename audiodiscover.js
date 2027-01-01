@@ -141,7 +141,7 @@
       const sent = await fetch("audio-discover.json");
       if (!sent.ok) throw new Error(sent.status);
       answer = await sent.json();
-    } catch { return void ($("#heard-count").textContent = "This could not be fetched. Check the connection and try again."); }
+    } catch { return void ($("#heard-count").textContent = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it."); }
     if (mine !== asked) return;
     form.hidden = !answer.ready;
     if (!answer.ready) {

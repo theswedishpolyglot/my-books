@@ -8,7 +8,7 @@
   const TITLES = ["", "follow", "subject", "like"];
   const LANGUAGES = ["en", "sv", "de", "fr", "es", "pt", "it", "nl", "da", "no", "pl", "ca", "ja", "zh", "ko"];
   const TYPES = { review: "review", preprint: "preprint", "book-chapter": "chapter", editorial: "editorial", letter: "letter", report: "report", "conference-paper": "conference paper" };
-  const GONE = "This could not be fetched. Check the connection and try again.";
+  const GONE = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
   let people = null, starts = null, list = [], total = 0, shown = 0, page = 1, asked = 0, more = false;
   fields.language.append(...LANGUAGES.map((code) => make("option", { value: code }, languageName(code))));
   const wantedNow = () => new URLSearchParams([...new FormData(form)].filter(([, value]) => value));

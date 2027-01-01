@@ -51,7 +51,7 @@
   async function load() {
     $("#review-saved").textContent = "Reading your reviews…";
     let found;
-    try { found = await (await fetch("reviews.json")).json(); } catch { found = { problem: "This could not be fetched. Check the connection and try again." }; }
+    try { found = await (await fetch("reviews.json")).json(); } catch { found = { problem: "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it." }; }
     $("#review-saved").textContent = found.problem ?? "";
     if (found.problem) return;
     answers = found.answers;

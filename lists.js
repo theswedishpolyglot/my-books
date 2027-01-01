@@ -1,7 +1,7 @@
 "use strict";
 {
   let all = null, shownTiles = STEP, opened = null;
-  const root = $("#lists-body"), GONE = "This could not be fetched. Check the connection and try again.";
+  const root = $("#lists-body"), GONE = "This could not be fetched. Check the connection and try again. What is new in the app comes here when the laptop has sent it.";
   const link = (query) => "#lists?" + new URLSearchParams(query);
   async function load() {
     const answer = await fetch("lists.json");
